@@ -31,7 +31,7 @@ function introHeader(): HTMLElement {
       <h1 class="cl-hero-title">RSA</h1>
       <p class="cl-hero-sub">Public-Key Cryptosystem · multiply-easy / factor-hard trapdoor</p>
       <p class="cl-hero-desc">Generate a key (n, φ, e, d) from real small primes, then encrypt, decrypt,
-      and sign step by step — and watch a weak key get factored while a 2048-bit key holds.</p>
+      and sign step by step. Compare the small-key example with a model estimate for a well-generated 2048-bit modulus.</p>
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>

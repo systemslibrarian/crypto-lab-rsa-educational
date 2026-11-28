@@ -19,7 +19,7 @@ export function overviewPanel(): HTMLElement {
       el('div', { class: 'trapdoor__side hard' }, [
         el('span', { class: 'trapdoor__icon', 'aria-hidden': 'true' }, ['⟂']),
         el('strong', {}, ['Hard: factor']),
-        el('p', {}, ['Given only n, recover p and q. For a 2048-bit n, no one can — that is the lock.']),
+        el('p', {}, ['For a well-generated 2048-bit RSA modulus, recovering its two prime factors is considered infeasible with known classical methods. The bit length alone cannot establish how the primes were chosen.']),
       ]),
     ]),
     el('div', { class: 'keycards' }, [

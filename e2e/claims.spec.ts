@@ -368,7 +368,7 @@ test('factoring the weak key really recovers p, q and d — checked against n', 
 
 test('the 2048-bit card is a projection that stays unbroken', async ({ page }) => {
   const strong = page.locator('#breaks .scale-card.strong');
-  await expect(strong.locator('.verdict.good')).toContainText('SECURE');
+  await expect(strong.locator('.verdict.good')).toContainText('MODEL ESTIMATE');
   await expect(strong.getByRole('button')).toBeDisabled();
   // The projection is labeled as a projection, and is astronomically large.
   const fine = await strong.locator('.fine').innerText();

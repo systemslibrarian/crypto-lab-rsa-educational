@@ -68,11 +68,11 @@ export function whatBreaksPanel(): HTMLElement {
       el('h3', {}, ['A real key — ', el('span', { class: 'mono' }, ['n = 2048 bits'])]),
       el('p', {}, ['617 decimal digits. The “Factor it!” button is deliberately disabled here.']),
       el('button', { id: 'wb-factor-2048', type: 'button', class: 'btn', disabled: true }, ['Factor it (infeasible)']),
-      el('div', { class: 'verdict good' }, ['✓ SECURE — factoring is computationally infeasible']),
+      el('div', { class: 'verdict good' }, ['MODEL ESTIMATE — well-generated 2048-bit modulus']),
       el('p', { class: 'fine' }, [
         `Projected cost (GNFS heuristic, 10¹² ops/sec): ~10`,
         el('sup', {}, [String(exp)]),
-        ` years — astronomically longer than the age of the universe. This is a projection; nothing is actually run.`,
+        ` years under the displayed assumptions. This is a projection; nothing is actually run. It is not a measured completion time or a guarantee about a particular key.`,
       ]),
     );
   }
@@ -81,7 +81,7 @@ export function whatBreaksPanel(): HTMLElement {
 
   return el('section', { class: 'panel', id: 'breaks' }, [
     el('h2', {}, ['5 · What breaks at scale']),
-    el('p', { class: 'lede' }, ['The same algorithm, two key sizes. Small keys fall in milliseconds; 2048-bit keys do not fall at all.']),
+    el('p', { class: 'lede' }, ['The small-key card can measure a classroom example. The 2048-bit card displays a heuristic projection for a well-generated modulus.']),
     el('div', { class: 'scale-grid' }, [small, big]),
     el('p', { class: 'fine' }, [
       'Want to go deeper on attacking RSA? See the ',
