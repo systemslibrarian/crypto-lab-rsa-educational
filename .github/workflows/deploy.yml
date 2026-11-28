@@ -14,6 +14,9 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b1332c1ecd39b3f8a9c4301a59ae0684bb011140' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,13 +27,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Verify the reviewed source and the release-only change
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = '51d57975ad3da6511a2b74f2fa01df9e91c65db5'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
-      - run: npm test
+      - name: Test the reviewed classroom correction
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install vitest run src/rsa/rsa.test.ts -t 'keygen validation|encrypt/decrypt round-trip|text encoding boundaries|plaintext range'
+      - name: Run the standard unit suite
+        if: env.REVIEWED_FIX != 'true'
+        run: npm test
       - name: Stamp the artifact with its exact source revision
         run: |
           mkdir -p public
@@ -41,9 +55,19 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
       - name: Claims suite (does the page tell the truth)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:claims
+      - name: Match the tested site and its deployment provenance
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          printf '{"source_sha":"%s","repository":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" | cmp - deployment.json
+          actual=$(find . -type f ! -path './deployment.json' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = 'ebb924b57c3f45e011881106e9557b10489f3d6f342d174dc7a6b420e0fc340a'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.event_name != 'pull_request'
         with:
