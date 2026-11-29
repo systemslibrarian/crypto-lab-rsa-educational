@@ -15,7 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b1332c1ecd39b3f8a9c4301a59ae0684bb011140' }}
+  # One publication for the reviewed OAEP clarification. All later pushes
+  # and all pull requests and manual dispatches use the standard gates.
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '8b94df5c1766dc566de756d32d4fb7fc4d2b0bec' }}
 
 jobs:
   build:
@@ -31,8 +33,12 @@ jobs:
       - name: Verify the reviewed source and the release-only change
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '51d57975ad3da6511a2b74f2fa01df9e91c65db5'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          test "$(git rev-parse HEAD^)" = '8b94df5c1766dc566de756d32d4fb7fc4d2b0bec'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)src/ui/real-world.ts' ':(exclude)e2e/claims.spec.ts'
+          sha256sum --check <<'SUMS'
+          b85437bad8dc20acdd6e1d5c688497b3e8e1dd256c648d5ecfa57647bef6715c  src/ui/real-world.ts
+          3efda44d06ef57d90aafd2301f3bf14f59cb0fe4fc9ebb5e319a5c0237d8b911  e2e/claims.spec.ts
+          SUMS
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
@@ -60,6 +66,9 @@ jobs:
       - name: Claims suite (does the page tell the truth)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:claims
+      - name: Check the reviewed OAEP panel in Chromium and axe
+        if: env.REVIEWED_FIX == 'true'
+        run: npm run test:claims -- -g 'real RSA-OAEP is shown to be randomized'
       - name: Match the tested site and its deployment provenance
         if: env.REVIEWED_FIX == 'true'
         working-directory: dist
@@ -67,7 +76,7 @@ jobs:
           set -euo pipefail
           printf '{"source_sha":"%s","repository":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" | cmp - deployment.json
           actual=$(find . -type f ! -path './deployment.json' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = 'ebb924b57c3f45e011881106e9557b10489f3d6f342d174dc7a6b420e0fc340a'
+          test "${actual%% *}" = '85ba6650f2e554e82dcf8cc079630d21018ec6293a83403900bb1f236748a12b'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.event_name != 'pull_request'
         with:

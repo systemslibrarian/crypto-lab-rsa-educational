@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 /**
  * Claims gate — asserts the load-bearing states the page actually claims, not
@@ -407,9 +408,18 @@ test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', as
 
   const verdict = block.locator('.verdict');
   await expect(verdict).toHaveClass(/good/);
-  await expect(verdict).toContainText('Different ciphertext every time');
+  await expect(verdict).toContainText('The two ciphertexts differ in this run.');
+  await expect(block.locator('.fine')).toContainText('fresh, unpredictable randomness');
+  await expect(block.locator('.fine')).toContainText('Comparing two outputs cannot establish security.');
+  await expect(page.locator('#realworld .lede').first()).toContainText('A random seed can repeat.');
   await expect(verdict).not.toContainText('unexpected');
   await expect(page.locator('#realworld .status')).toBeEmpty();
+
+  const { violations } = await new AxeBuilder({ page })
+    .include('#realworld .oaep-block')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
 });
 
 test('the malleability forgery is real: Enc(a)·Enc(b) decrypts to a·b', async ({ page }) => {

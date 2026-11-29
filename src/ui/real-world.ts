@@ -54,11 +54,17 @@ export function realWorldPanel(): HTMLElement {
       oaepKey ??= await generateOaepKey();
       const a = toHex(await oaepEncrypt(oaepKey, 'Hi'));
       const b = toHex(await oaepEncrypt(oaepKey, 'Hi'));
+      const differ = a !== b;
       const oaepBlock = el('div', { class: 'oaep-block' }, [
         el('h3', { class: 'ok-h' }, ['✓ RSA-OAEP (WebCrypto) — randomized']),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" once']), codeBox(a.slice(0, 64) + '…', 'oaep1')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" again']), codeBox(b.slice(0, 64) + '…', 'oaep2')]),
-        el('div', { class: 'verdict good' }, [a !== b ? '✓ Different ciphertext every time — equality leak is gone' : 'unexpected']),
+        el('div', { class: differ ? 'verdict good' : 'verdict' }, [
+          differ ? '✓ The two ciphertexts differ in this run.' : 'The two ciphertexts matched in this run.',
+        ]),
+        el('p', { class: 'fine' }, [
+          'The display shows prefixes; the comparison uses both full ciphertexts. This illustrates randomized encryption. OAEP security depends on correctly chosen parameters and fresh, unpredictable randomness. Comparing two outputs cannot establish security.',
+        ]),
       ]);
       const existing = out.querySelector('.oaep-block');
       if (existing) existing.replaceWith(oaepBlock);
@@ -72,7 +78,7 @@ export function realWorldPanel(): HTMLElement {
 
   return el('section', { class: 'panel', id: 'realworld' }, [
     el('h2', {}, ['6 · Why real RSA adds padding']),
-    el('p', { class: 'lede' }, ['Raw RSA is deterministic: the same message always encrypts to the same ciphertext, leaking when two messages match. Real RSA (OAEP) adds randomness so every encryption differs.']),
+    el('p', { class: 'lede' }, ['With the same key, raw RSA always encrypts the same message to the same ciphertext, revealing when messages match. RSA-OAEP uses a fresh random seed for each encryption, so repeated encryptions of the same message will usually differ. A random seed can repeat.']),
     el('div', { class: 'controls' }, [
       el('button', { id: 'rw-run-oaep', type: 'button', class: 'btn primary', onclick: () => runOaep() }, ['Run the real OAEP comparison']),
     ]),
