@@ -90,11 +90,16 @@ export function realWorldPanel(): HTMLElement {
       el('em', {}, ['multiply']),
       ' two ciphertexts and get the encryption of the product of the plaintexts — ',
       el('span', { class: 'mono' }, ['Enc(a)·Enc(b) mod n = Enc(a·b)']),
-      '. Watch it happen on your key, then note how OAEP’s all-or-nothing padding destroys the structure.',
+      '. The example uses raw RSA. OAEP changes how messages are encoded before the public-key operation.',
     ]),
     malleHost,
     el('p', { class: 'fine' }, [
-      'Padding also defends against subtle attacks (e.g. Bleichenbacher padding oracles) — covered at depth in the ',
+      'In a historical ',
+      el('a', { href: 'https://arxiv.org/abs/1802.03367' }, ['QQ Browser case study']),
+      ', researchers recovered a session key because the browser used textbook RSA and the server exposed information about the decrypted result. They did not have to factor the 1024-bit modulus.',
+    ]),
+    el('p', { class: 'fine' }, [
+      'RSA implementations must treat decoding errors consistently. A historical risk is the PKCS #1 v1.5 padding oracle, covered in the ',
       el('a', { href: LINKS.rsaForge, target: '_blank', rel: 'noopener' }, ['RSA Forge lab']),
       '. Production code should always use OAEP (encryption) or PSS (signatures), never raw RSA.',
     ]),
@@ -135,9 +140,9 @@ function renderMalleability(host: HTMLElement, k: Keypair): void {
         : 'unexpected',
     ]),
     el('p', { class: 'fine' }, [
-      'OAEP prepends a random seed and a hash-based mask before exponentiating, so a ',
-      'ciphertext product decrypts to padding garbage that fails the integrity check — ',
-      'the homomorphic structure above is gone.',
+      'OAEP encodes the message using a random seed and hash-based masks before the RSA operation. ',
+      'Multiplying two RSA-OAEP ciphertexts does not give a predictable product of the application messages. ',
+      'The receiver checks the OAEP encoding before returning a plaintext.',
     ]),
   );
 }

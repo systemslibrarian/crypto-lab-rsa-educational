@@ -367,14 +367,20 @@ test('factoring the weak key really recovers p, q and d — checked against n', 
   expect(fine).toMatch(/Strategy: (trial-division|pollard-rho), \d+ iterations/);
 });
 
-test('the 2048-bit card is a projection that stays unbroken', async ({ page }) => {
+test('the 2048-bit card distinguishes model estimates from observed factoring', async ({ page }) => {
   const strong = page.locator('#breaks .scale-card.strong');
-  await expect(strong.locator('.verdict.good')).toContainText('MODEL ESTIMATE');
+  await expect(strong.locator('.verdict')).toContainText('MODEL ESTIMATE — factoring was not run');
+  await expect(strong.locator('.verdict')).not.toHaveClass(/good/);
   await expect(strong.getByRole('button')).toBeDisabled();
-  // The projection is labeled as a projection, and is astronomically large.
-  const fine = await strong.locator('.fine').innerText();
-  expect(fine).toContain('nothing is actually run');
-  expect(Number(fine.match(/~10(\d+)/)![1])).toBeGreaterThan(10);
+  await expect(strong).toContainText('without measuring an implementation, hardware or parallelism');
+  await expect(strong.getByRole('link', { name: 'RSA-704 team' })).toBeVisible();
+  await expect(strong).toContainText('500 CPU-years for sieving alone');
+  await expect(page.getByRole('link', { name: 'QQ Browser case study' })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .include('#breaks')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
 });
 
 // ---------------------------------------------------------------- Section 6

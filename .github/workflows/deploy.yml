@@ -15,9 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # One publication for the reviewed OAEP clarification. All later pushes
+  # One publication for the reviewed factoring and encoding clarifications. All later pushes
   # and all pull requests and manual dispatches use the standard gates.
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '8b94df5c1766dc566de756d32d4fb7fc4d2b0bec' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2663288f8f4eb31bc7f9ef6fc1a4c3f706b5e81d' }}
 
 jobs:
   build:
@@ -33,11 +33,13 @@ jobs:
       - name: Verify the reviewed source and the release-only change
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '8b94df5c1766dc566de756d32d4fb7fc4d2b0bec'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)src/ui/real-world.ts' ':(exclude)e2e/claims.spec.ts'
+          test "$(git rev-parse HEAD^)" = '2663288f8f4eb31bc7f9ef6fc1a4c3f706b5e81d'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)e2e/claims.spec.ts' ':(exclude)src/ui/real-world.ts' ':(exclude)src/ui/what-breaks.ts'
           sha256sum --check <<'SUMS'
-          b85437bad8dc20acdd6e1d5c688497b3e8e1dd256c648d5ecfa57647bef6715c  src/ui/real-world.ts
-          3efda44d06ef57d90aafd2301f3bf14f59cb0fe4fc9ebb5e319a5c0237d8b911  e2e/claims.spec.ts
+          08d137aade5d344425ac6556a92f905ec2f3ecbc308117abc8fc5a660052b929  README.md
+          75b37c90eeb005967d1b2458e79401a005b9dd22290dffbaeb27d1fb0885a86f  e2e/claims.spec.ts
+          6b9b6d35438f2b8ddc7e60df03d7be86385fc4e2be8747b3394d7107947f2e7a  src/ui/real-world.ts
+          6a4e30443eb401aa59a8c58563ff9239f703e04755461ded526c6728832aa99f  src/ui/what-breaks.ts
           SUMS
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -66,9 +68,9 @@ jobs:
       - name: Claims suite (does the page tell the truth)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:claims
-      - name: Check the reviewed OAEP panel in Chromium and axe
+      - name: Check the reviewed RSA panels in Chromium and axe
         if: env.REVIEWED_FIX == 'true'
-        run: npm run test:claims -- -g 'real RSA-OAEP is shown to be randomized'
+        run: npm run test:claims -- -g '2048-bit card|real RSA-OAEP|neither the hero'
       - name: Match the tested site and its deployment provenance
         if: env.REVIEWED_FIX == 'true'
         working-directory: dist
@@ -76,7 +78,7 @@ jobs:
           set -euo pipefail
           printf '{"source_sha":"%s","repository":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" | cmp - deployment.json
           actual=$(find . -type f ! -path './deployment.json' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '85ba6650f2e554e82dcf8cc079630d21018ec6293a83403900bb1f236748a12b'
+          test "${actual%% *}" = 'ef4ddf6da8d3779b0ef233e6d15db58df38f58b96bafddbe9cca7ac712557411'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.event_name != 'pull_request'
         with:

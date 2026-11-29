@@ -67,12 +67,17 @@ export function whatBreaksPanel(): HTMLElement {
     big.append(
       el('h3', {}, ['A real key — ', el('span', { class: 'mono' }, ['n = 2048 bits'])]),
       el('p', {}, ['617 decimal digits. The “Factor it!” button is deliberately disabled here.']),
-      el('button', { id: 'wb-factor-2048', type: 'button', class: 'btn', disabled: true }, ['Factor it (infeasible)']),
-      el('div', { class: 'verdict good' }, ['MODEL ESTIMATE — well-generated 2048-bit modulus']),
+      el('button', { id: 'wb-factor-2048', type: 'button', class: 'btn', disabled: true }, ['Factoring unavailable at this size']),
+      el('div', { class: 'verdict' }, ['MODEL ESTIMATE — factoring was not run']),
       el('p', { class: 'fine' }, [
         `Projected cost (GNFS heuristic, 10¹² ops/sec): ~10`,
         el('sup', {}, [String(exp)]),
-        ` years under the displayed assumptions. This is a projection; nothing is actually run. It is not a measured completion time or a guarantee about a particular key.`,
+        ` years in this classroom model. It assumes a uniform operation rate, without measuring an implementation, hardware or parallelism. The estimate cannot establish the strength of a particular key or deployment.`,
+      ]),
+      el('p', { class: 'fine' }, [
+        'In a real computation in 2012, the ',
+        el('a', { href: 'https://scispace.com/pdf/factorisation-of-rsa-704-with-cado-nfs-rrkbsixjk5.pdf#page=2' }, ['RSA-704 team']),
+        ' estimated about 500 CPU-years for sieving alone. That is aggregate processor time for one stage of a specific computation and does not calibrate the 2048-bit model.',
       ]),
     );
   }
@@ -83,6 +88,7 @@ export function whatBreaksPanel(): HTMLElement {
     el('h2', {}, ['5 · What breaks at scale']),
     el('p', { class: 'lede' }, ['The small-key card can measure a classroom example. The 2048-bit card displays a heuristic projection for a well-generated modulus.']),
     el('div', { class: 'scale-grid' }, [small, big]),
+    el('p', { class: 'fine' }, ['A larger modulus addresses one class of risk. Key generation, secure encoding, protocol design and resistance to timing or power leakage are separate requirements. The small public exponent in the arithmetic trace does not by itself establish a mathematical break. This browser demo does not measure physical leakage.']),
     el('p', { class: 'fine' }, [
       'Want to go deeper on attacking RSA? See the ',
       el('a', { href: LINKS.rsaForge, target: '_blank', rel: 'noopener' }, ['RSA Forge attack lab']),
