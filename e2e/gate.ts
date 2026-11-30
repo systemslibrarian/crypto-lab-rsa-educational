@@ -319,12 +319,18 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#sign .verdict.good')).toBeVisible();
   await expect(page.locator('#sign .verdict.bad')).toHaveCount(0);
 
-  // ── Section 5 defaults: nothing factored yet; the 2048-bit card ships with
-  //    its button DISABLED and its verdict already green.
+  // ── Section 5 defaults: nothing factored yet, and the 2048-bit card ships
+  //    with its button DISABLED and a verdict that is NOT green. 2a09c56 took
+  //    the `good` class off it and reworded it to "MODEL ESTIMATE — factoring
+  //    was not run", because a heuristic projection is not an observation and
+  //    a green pass verdict read as one.
   await expect(page.locator('#breaks .break-out')).toBeEmpty();
   await expect(page.locator('#breaks .verdict.alarm')).toHaveCount(0);
   await expect(page.locator('#breaks .scale-card.strong button')).toBeDisabled();
-  await expect(page.locator('#breaks .scale-card.strong .verdict.good')).toBeVisible();
+  const strongVerdict = page.locator('#breaks .scale-card.strong .verdict');
+  await expect(strongVerdict).toBeVisible();
+  await expect(strongVerdict).toHaveText('MODEL ESTIMATE — factoring was not run');
+  await expect(page.locator('#breaks .scale-card.strong .verdict.good')).toHaveCount(0);
 
   // ── Section 6 defaults: the textbook determinism verdict is already on
   //    screen (it is synchronous); the OAEP block is NOT, because it needs a
@@ -861,7 +867,17 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // ── Section 6: the real 2048-bit OAEP comparison ────────────────────────
   await page.getByRole('button', { name: /Run the real OAEP comparison/ }).click();
   await expect(page.locator('.oaep-block')).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('.oaep-block .verdict.good')).toContainText('Different ciphertext');
+  // 2663288 reworded this from "Different ciphertext" to a statement scoped to
+  // the run that was observed, and the panel keeps the matched case reachable
+  // with no `good` class, so the verdict is a report rather than a property
+  // claim. The fine print below it says comparing two outputs cannot establish
+  // security; assert that too, so the scope cannot quietly go away.
+  await expect(page.locator('.oaep-block .verdict.good')).toContainText(
+    'The two ciphertexts differ in this run.',
+  );
+  await expect(page.locator('.oaep-block .fine')).toContainText(
+    'Comparing two outputs cannot establish security.',
+  );
   await expect(page.locator('#realworld .status')).toBeEmpty();
   // The longest run this page can put inside a `.codebox__value`: 64 hex chars
   // plus an ellipsis, which is what makes the 2.1.1 scroller question real.
