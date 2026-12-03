@@ -220,7 +220,7 @@ test('square-and-multiply operation counts add up to the total the page advertis
   await enc.locator('details.trace summary').click();
 
   const lesson = (await enc.locator('.sam-lesson').innerText()).replace(/\s+/g, ' ');
-  const parsed = lesson.match(/(\d+) squarings \+ (\d+) multiplies = (\d+) operations, not (\d+)/);
+  const parsed = lesson.match(/(\d+) squarings \+ (\d+) multiplies = (\d+) operations in this trace\. The simple loop from 1 uses (\d+) multiplies/);
   expect(parsed, `unparsed lesson line: ${lesson}`).not.toBeNull();
   const [, squarings, multiplies, total, naive] = parsed!.map((v) => Number(v));
 
@@ -241,7 +241,7 @@ test('square-and-multiply operation counts add up to the total the page advertis
   const k = await pageKey(page);
   await enc.getByRole('button', { name: new RegExp(`Real key exponent \\(e = ${k.e}\\)`) }).click();
   const realLesson = (await enc.locator('.sam-lesson').innerText()).replace(/\s+/g, ' ');
-  const real = realLesson.match(/(\d+) squarings \+ (\d+) multiplies = (\d+) operations, not (\d+)/)!.map((v) => Number(v));
+  const real = realLesson.match(/(\d+) squarings \+ (\d+) multiplies = (\d+) operations in this trace\. The simple loop from 1 uses (\d+) multiplies/)!.map((v) => Number(v));
   expect(real[1]).toBe(k.e.toString(2).length);            // one squaring per exponent bit
   expect(real[2]).toBe([...k.e.toString(2)].filter((b) => b === '1').length); // one multiply per set bit
   expect(real[1] + real[2]).toBe(real[3]);
@@ -315,7 +315,8 @@ test('tampering after signing fails verification and says why', async ({ page })
   await page.locator('#sv-tamper').check();
 
   await expect(sign.locator('.verdict')).toHaveClass(/bad/);
-  await expect(sign.locator('.verdict')).toContainText('message was altered after signing');
+  await expect(sign.locator('.verdict')).toContainText('the delivered text’s digest differs');
+  await expect(sign.getByText(/This small toy digest can collide/)).toBeVisible();
   // The delivered message is what changed — the signature is untouched.
   expect(bigOf(await rowValue(sign, 'Signature s'))).toBe(signatureBefore);
   await expect(ioRow(sign, 'Delivered message').locator('.codebox__value')).toContainText('(altered)');

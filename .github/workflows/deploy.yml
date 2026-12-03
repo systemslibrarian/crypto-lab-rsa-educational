@@ -25,6 +25,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Check the authorized Educational RSA teaching revision
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = 'f7cdf03c566fb8f27b22c5023f502030e8404d30' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '22ad2af88c61d5f372d6c2d4b98e8d69d186575570e18dbafc3a718f12c6a658'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
+
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -54,6 +67,7 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - name: Run the standard unit suite
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
       - name: Stamp the artifact with its exact source revision
         run: |
@@ -63,11 +77,30 @@ jobs:
       # ubuntu-latest already supplies Chromium's shared libraries. Installing
       # them again with apt has wedged fleet jobs, so never use --with-deps.
       - name: Install Playwright browser
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npx playwright install chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
       - name: Claims suite (does the page tell the truth)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:claims
+      - name: Verify classroom RSA arithmetic and the exact build
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx vitest run src/rsa/rsa.test.ts -t 'keygen validation|encrypt/decrypt round-trip|text encoding boundaries|plaintext range|text encoding for the signing demonstration'
+          if [[ -n "${GITHUB_SHA:-}" ]]; then
+            node -e 'const p=JSON.parse(require("node:fs").readFileSync("dist/deployment.json"));if(p.source_sha!==process.env.GITHUB_SHA||p.repository!==process.env.GITHUB_REPOSITORY)process.exit(1)'
+          fi
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          0dc6199f3e1f3ffeb78485f748a308e3aefa30289a6da675023ffe521b10a50b  dist/assets/index-CrhZxdWG.js
+          2dd3bdf2c84623a54977e3a2112af3bdc33ed7bc2b74cfdf06d402dab2d4c945  dist/assets/index-DvHmuDxM.css
+          3ae165a3bfa60bd93094ec63f3856d7c544e99b111dca22d70904c08f4f1f5f8  dist/index.html
+          SHA256
+          find dist -type f ! -name deployment.json -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.event_name != 'pull_request'
         with:

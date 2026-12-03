@@ -47,8 +47,8 @@ export function renderModexp(base: bigint, exp: bigint, mod: bigint, steps: Mode
     ]),
     el('p', { class: 'sam-lesson' }, [
       `${steps.length} squarings + ${multiplies} multiplies `,
-      el('span', { class: 'sam-lesson__x' }, [`= ${steps.length + multiplies} operations, not ${exp} `]),
-      '— that is why RSA is fast even with a 300-digit exponent.',
+      el('span', { class: 'sam-lesson__x' }, [`= ${steps.length + multiplies} operations in this trace. `]),
+      `The simple loop from 1 uses ${exp} multiplies. Square-and-multiply scales with the number of exponent bits, which saves work for large exponents.`,
     ]),
     el('p', { class: 'sam-strip-cap mono' }, [`${exp} in binary (bit index below each digit):`]),
     strip,

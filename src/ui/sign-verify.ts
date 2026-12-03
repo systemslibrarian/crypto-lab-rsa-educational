@@ -1,4 +1,4 @@
-// Section 4 — Sign / verify, with a tamper toggle that makes verification fail.
+// Section 4 — Sign / verify, with a toggle to compare the original and edited text.
 
 import { sign, verify } from '../rsa/textbook';
 import { el, clear, codeBox } from './dom';
@@ -15,13 +15,15 @@ export function signVerifyPanel(): HTMLElement {
       clear(out);
       const original = msg.value;
       const { signature, digest } = sign(original, k.priv);
-      // tampering changes the message AFTER signing — signature no longer matches
+      // Change the delivered text after signing; a reduced toy digest may still match.
       const delivered = tamper.checked ? original + ' (altered)' : original;
       const res = verify(delivered, signature, k.pub);
 
-      const verdict = res.ok
+      const verdict = res.ok && tamper.checked
+        ? el('div', { class: 'verdict' }, ['Toy digest collision. The altered text produced the same digest, so the arithmetic check passed without establishing that the text was unchanged.'])
+        : res.ok
         ? el('div', { class: 'verdict good' }, ['✓ Signature VALID — the displayed message digest matches under this public key'])
-        : el('div', { class: 'verdict bad' }, ['✗ Signature INVALID — message was altered after signing']);
+        : el('div', { class: 'verdict bad' }, ['✗ Signature INVALID — the delivered text’s digest differs from the signed digest']);
 
       out.append(
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['H(message) signed — H = FNV-1a on UTF-8 bytes, reduced modulo n; zero maps to one']), codeBox(digest.toString(), 'digest')]),
@@ -39,7 +41,7 @@ export function signVerifyPanel(): HTMLElement {
 
   return el('section', { class: 'panel', id: 'sign' }, [
     el('h2', {}, ['4 · Sign & verify']),
-    el('p', { class: 'lede' }, ['Sign with the private key; anyone verifies with the public key. Flip “tamper” to alter the message after signing and watch verification fail.']),
+    el('p', { class: 'lede' }, ['Sign with the private key and check the result with the public key. Turn on “tamper” to compare the signed digest with the digest of altered text. The check fails if the digests differ. This small toy digest can collide.']),
     el('div', { class: 'controls' }, [
       el('div', { class: 'field grow' }, [el('label', { for: 'sv-msg' }, ['Message to sign']), msg]),
       el('label', { class: 'check', for: 'sv-tamper' }, [tamper, ' Tamper with the message after signing']),

@@ -111,5 +111,6 @@ function samHost(m: bigint, realE: bigint, n: bigint): HTMLElement {
   return el('div', { class: 'sam-wrap' }, [
     el('div', { class: 'controls sam-controls', role: 'group', 'aria-label': 'Exponent size for the trace' }, [tinyBtn, realBtn]),
     view,
+    el('p', { class: 'fine' }, ['The small exponent makes the steps easy to read. It does not by itself break RSA. This trace shows arithmetic, not resistance to timing or power leakage. Implementations use measures such as constant-time private operations and blinding to limit particular leaks.']),
   ]);
 }
