@@ -11,9 +11,12 @@ import type { Keypair } from '../rsa/types';
 
 export function realWorldPanel(): HTMLElement {
   const out = el('div', { class: 'io-out' });
+  const oaepOutput = el('div');
   const malleHost = el('div', { class: 'io-out' });
   const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
+  const oaepButton = el('button', { id: 'rw-run-oaep', type: 'button', class: 'btn primary', onclick: () => runOaep() }, ['Run the real OAEP comparison']);
   let oaepKey: OaepKey | null = null;
+  let oaepRunning = false;
 
   let render = () => {};
   onKey((k) => {
@@ -48,8 +51,12 @@ export function realWorldPanel(): HTMLElement {
   });
 
   async function runOaep(): Promise<void> {
+    if (oaepRunning) return;
+    oaepRunning = true;
+    oaepButton.setAttribute('aria-disabled', 'true');
+    oaepOutput.replaceChildren();
     status.className = 'status';
-    status.replaceChildren(el('span', {}, ['Generating a real 2048-bit RSA-OAEP key…']));
+    status.textContent = oaepKey ? 'Running two fresh encryptions with the existing 2048-bit RSA-OAEP key…' : 'Generating a separate 2048-bit RSA-OAEP key…';
     try {
       oaepKey ??= await generateOaepKey();
       const a = toHex(await oaepEncrypt(oaepKey, 'Hi'));
@@ -66,24 +73,25 @@ export function realWorldPanel(): HTMLElement {
           'The display shows prefixes; the comparison uses both full ciphertexts. This illustrates randomized encryption. OAEP security depends on correctly chosen parameters and fresh, unpredictable randomness. Comparing two outputs cannot establish security.',
         ]),
       ]);
-      const existing = out.querySelector('.oaep-block');
-      if (existing) existing.replaceWith(oaepBlock);
-      else out.append(oaepBlock);
+      oaepOutput.replaceChildren(oaepBlock);
       status.replaceChildren();
     } catch (err) {
       status.className = 'status bad';
       status.replaceChildren(el('span', {}, ['⚠ ' + (err as Error).message]));
+    } finally {
+      oaepRunning = false;
+      oaepButton.removeAttribute('aria-disabled');
     }
   }
 
   return el('section', { class: 'panel', id: 'realworld' }, [
     el('h2', {}, ['6 · Why real RSA adds padding']),
     el('p', { class: 'lede' }, ['With the same key, raw RSA always encrypts the same message to the same ciphertext, revealing when messages match. RSA-OAEP uses a fresh random seed for each encryption, so repeated encryptions of the same message will usually differ. A random seed can repeat.']),
-    el('div', { class: 'controls' }, [
-      el('button', { id: 'rw-run-oaep', type: 'button', class: 'btn primary', onclick: () => runOaep() }, ['Run the real OAEP comparison']),
-    ]),
+    el('p', { class: 'fine' }, ['The OAEP comparison uses “Hi” and a separate 2048-bit WebCrypto key. Changing the small textbook key changes only the textbook examples.']),
+    el('div', { class: 'controls' }, [oaepButton]),
     status,
     out,
+    oaepOutput,
     el('h3', { class: 'rt-subhead' }, ['A second reason: textbook RSA is malleable']),
     el('p', { class: 'lede' }, [
       'An attacker who never sees the key can still ',

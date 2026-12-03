@@ -428,6 +428,55 @@ test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', as
   expect(violations).toEqual([]);
 });
 
+test('an OAEP rerun clears old evidence and is independent of the textbook key', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const button = page.getByRole('button', { name: /Run the real OAEP comparison/i });
+  const block = page.locator('#realworld .oaep-block');
+  const status = page.locator('#realworld .status');
+  await button.click();
+  await expect(block).toBeVisible({ timeout: 30_000 });
+  const priorCiphertexts = await block.locator('.codebox__value').allTextContents();
+
+  await page.locator('#kg-p').fill('251');
+  await page.locator('#kg-q').fill('241');
+  await page.locator('#kg-generate').click();
+  await expect(page.locator('#keygen .status')).toHaveClass(/ok/);
+  expect(await block.locator('.codebox__value').allTextContents()).toEqual(priorCiphertexts);
+
+  await page.evaluate(() => {
+    const encrypt = SubtleCrypto.prototype.encrypt;
+    let pause = true;
+    SubtleCrypto.prototype.encrypt = async function (...args: Parameters<SubtleCrypto['encrypt']>) {
+      if (pause) {
+        pause = false;
+        await new Promise<void>((resolve) => {
+          window.addEventListener('release-oaep', () => resolve(), { once: true });
+          document.documentElement.dataset.oaepWaiting = 'true';
+        });
+      }
+      return encrypt.apply(this, args);
+    };
+  });
+  await button.click();
+  await expect(page.locator('html')).toHaveAttribute('data-oaep-waiting', 'true');
+  await expect(button).toHaveAttribute('aria-disabled', 'true');
+  await expect(button).toBeFocused();
+  await expect(block).toHaveCount(0);
+  await expect(status).toContainText('existing 2048-bit');
+  await button.evaluate((element: HTMLButtonElement) => element.click());
+  await expect(block).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page })
+    .include('#realworld')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+  await page.evaluate(() => window.dispatchEvent(new Event('release-oaep')));
+  await expect(block).toBeVisible({ timeout: 30_000 });
+  await expect(button).toBeEnabled();
+  await expect(status).toBeEmpty();
+  expect(await block.locator('.codebox__value').allTextContents()).not.toEqual(priorCiphertexts);
+});
+
 test('the malleability forgery is real: Enc(a)·Enc(b) decrypts to a·b', async ({ page }) => {
   const k = await pageKey(page);
   const mal = page.locator('#realworld .io-out').nth(1);
