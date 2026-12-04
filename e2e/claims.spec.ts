@@ -291,6 +291,24 @@ test('the mod-n clock identity e·d = k·φ + 1 is arithmetically true, not deco
 
 // ---------------------------------------------------------------- Section 4
 
+test('the clock explains a non-coprime RSA representative without applying Euler directly', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('#kg-p').fill('3');
+  await page.locator('#kg-q').fill('31');
+  await page.locator('#kg-e').selectOption('7');
+  await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  const clock = page.locator('#roundtrip');
+  await expect(clock).toContainText('gcd(72, 93) = 3');
+  await expect(clock).toContainText('Euler’s theorem modulo n does not apply');
+  await expect(clock).toContainText('modulo 3 are 0 and 0; modulo 31 they are 10 and 10');
+  await expect(clock.locator('.flow')).toContainText('c = 51');
+  await expect(clock.locator('.flow').getByText('m = 72', { exact: true })).toHaveCount(2);
+  const scan = await new AxeBuilder({ page }).include('#roundtrip')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('an untampered signature verifies, and the page shows the two values that matched', async ({ page }) => {
   const sign = page.locator('#sign');
   const check = await rowValue(sign, 'Recovered');

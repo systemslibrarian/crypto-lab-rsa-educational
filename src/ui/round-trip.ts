@@ -4,7 +4,7 @@
 // numbers. The visualization only *renders* real arithmetic.
 
 import { encodeMessage } from '../rsa/textbook';
-import { modexp } from '../rsa/bigint-math';
+import { gcd, modexp } from '../rsa/bigint-math';
 import { el, clear } from './dom';
 import { onKey } from './store';
 import type { Keypair } from '../rsa/types';
@@ -61,7 +61,7 @@ export function roundTripPanel(): HTMLElement {
     el('p', { class: 'lede' }, [
       'Think of the numbers 0…n−1 as marks on a clock face. Encrypting jumps m to a ',
       'scrambled spot. Decrypting takes exactly enough further jumps to land all the way ',
-      'back around on m. It works because of one identity you can read straight off the key.',
+      'back around on m. The exponent identity below shows why the two operations undo each other.',
     ]),
     clockHost,
     status,
@@ -108,8 +108,7 @@ function renderFlow(k: Keypair, text: string, m: bigint, c: bigint, back: bigint
  * A mod-n clock. We plot m, c, and the recovered value on a ring of n positions.
  * The animation walks the point from m → c (encrypt) then c → back (decrypt),
  * highlighting that decrypt wraps around to the original mark. e·d = kφ + 1 is
- * shown as the exact reason: exponents compose, and e·d is 1 more than a multiple
- * of φ, so the whole trip is equivalent to "raise to the 1st power" = do nothing.
+ * shown alongside the conditions for applying Euler’s theorem and the prime-by-prime argument.
  */
 function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElement {
   const n = Number(k.pub.n);
@@ -119,6 +118,7 @@ function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElemen
   const ed = e * d;
   const kMul = ed / phi; // floor; ed = kMul*phi + 1 by construction
   const remainder = ed % phi; // === 1n
+  const commonFactor = gcd(m, k.pub.n);
 
   const SIZE = 260;
   const R = 104;
@@ -214,23 +214,15 @@ function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElemen
       `${ed} = ${kMul} · φ + ${remainder}   (φ = ${phi})`,
     ]),
     el('p', { class: 'clock-identity__note' }, [
-      'Because e·d is exactly ',
-      el('strong', {}, ['one more than a multiple of φ']),
-      ', encrypting then decrypting is the same as raising m to the power 1 — Euler’s theorem ',
-      'says the extra ',
-      el('span', { class: 'mono' }, [`${kMul}·φ`]),
-      ' worth of exponent wraps all the way around and cancels. That is what the check ',
-      el('span', { class: 'mono' }, ['e·d mod φ = 1']),
-      ' in Section 2 was quietly guaranteeing.',
+      `For this example, gcd(${m}, ${k.pub.n}) = ${commonFactor}. `,
+      commonFactor === 1n
+        ? 'Euler’s theorem applies: the extra multiple of φ contributes a factor of one modulo n.'
+        : 'Euler’s theorem modulo n does not apply to this example. Check the two prime factors separately.',
     ]),
     el('p', { class: 'clock-identity__note fine' }, [
-      'Strictly: Euler’s theorem needs ',
-      el('span', { class: 'mono' }, ['gcd(m, n) = 1']),
-      ', which covers almost every m but not all of them. The proof that holds for ',
-      el('strong', {}, ['every']),
-      ' m < n runs the same argument separately mod p and mod q with Fermat’s little theorem — each congruence stays true even when p or q divides m — and the Chinese Remainder Theorem stitches the two halves back into ',
-      el('span', { class: 'mono' }, ['m^(e·d) = m mod n']),
-      '.',
+      'For each prime factor r, a multiple of r stays zero modulo r. Otherwise Fermat’s little theorem removes the extra exponent, which is a multiple of r−1. ',
+      `Here the before and after residues modulo ${k.p} are ${m % k.p} and ${back % k.p}; modulo ${k.q} they are ${m % k.q} and ${back % k.q}. `,
+      'The Chinese Remainder Theorem combines those two equalities into equality modulo n.',
     ]),
   ]);
 
