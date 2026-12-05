@@ -892,13 +892,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // with no `good` class, so the verdict is a report rather than a property
   // claim. The fine print below it says comparing two outputs cannot establish
   // security; assert that too, so the scope cannot quietly go away.
-  await expect(page.locator('.oaep-block .verdict.good')).toContainText(
+  await expect(page.locator('#realworld .status.ok')).toContainText(
     'The two ciphertexts differ in this run.',
   );
   await expect(page.locator('.oaep-block .fine')).toContainText(
     'Comparing two outputs cannot establish security.',
   );
-  await expect(page.locator('#realworld .status')).toBeEmpty();
   // The longest run this page can put inside a `.codebox__value`: 64 hex chars
   // plus an ellipsis, which is what makes the 2.1.1 scroller question real.
   await expect(page.locator('.oaep-block .codebox__value').first()).toContainText(/^[0-9a-f]{64}…$/);

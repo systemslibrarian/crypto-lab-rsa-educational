@@ -421,6 +421,9 @@ test('textbook RSA is shown to be deterministic — the same two ciphertexts, by
 });
 
 test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', async ({ page }) => {
+  const verdict = page.locator('#realworld [role=status]');
+  await expect(verdict).toHaveCSS('display', 'block');
+  const region = await verdict.elementHandle();
   await page.getByRole('button', { name: /Run the real OAEP comparison/i }).click();
   const block = page.locator('#realworld .oaep-block');
   await expect(block).toBeVisible({ timeout: 30_000 });
@@ -431,17 +434,16 @@ test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', as
   expect(a).toMatch(/^[0-9a-f]{64}…$/);
   expect(b).toMatch(/^[0-9a-f]{64}…$/);
 
-  const verdict = block.locator('.verdict');
-  await expect(verdict).toHaveClass(/good/);
+  expect(await region!.evaluate(node => node.isConnected)).toBe(true);
+  await expect(verdict).toHaveClass(/ok/);
   await expect(verdict).toContainText('The two ciphertexts differ in this run.');
   await expect(block.locator('.fine')).toContainText('fresh, unpredictable randomness');
   await expect(block.locator('.fine')).toContainText('Comparing two outputs cannot establish security.');
   await expect(page.locator('#realworld .lede').first()).toContainText('A random seed can repeat.');
   await expect(verdict).not.toContainText('unexpected');
-  await expect(page.locator('#realworld .status')).toBeEmpty();
 
   const { violations } = await new AxeBuilder({ page })
-    .include('#realworld .oaep-block')
+    .include('#realworld [role=status]').include('#realworld .oaep-block')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
   expect(violations).toEqual([]);
@@ -492,7 +494,7 @@ test('an OAEP rerun clears old evidence and is independent of the textbook key',
   await page.evaluate(() => window.dispatchEvent(new Event('release-oaep')));
   await expect(block).toBeVisible({ timeout: 30_000 });
   await expect(button).toBeEnabled();
-  await expect(status).toBeEmpty();
+  await expect(status).toContainText('The two ciphertexts differ in this run.');
   expect(await block.locator('.codebox__value').allTextContents()).not.toEqual(priorCiphertexts);
 });
 

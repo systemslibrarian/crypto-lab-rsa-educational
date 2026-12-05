@@ -13,7 +13,7 @@ export function realWorldPanel(): HTMLElement {
   const out = el('div', { class: 'io-out' });
   const oaepOutput = el('div');
   const malleHost = el('div', { class: 'io-out' });
-  const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
+  const status = el('div', { id: 'rw-status', class: 'status', role: 'status', 'aria-atomic': 'true' });
   const oaepButton = el('button', { id: 'rw-run-oaep', type: 'button', class: 'btn primary', onclick: () => runOaep() }, ['Run the real OAEP comparison']);
   let oaepKey: OaepKey | null = null;
   let oaepRunning = false;
@@ -66,15 +66,13 @@ export function realWorldPanel(): HTMLElement {
         el('h3', { class: 'ok-h' }, ['✓ RSA-OAEP (WebCrypto) — randomized']),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" once']), codeBox(a.slice(0, 64) + '…', 'oaep1')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" again']), codeBox(b.slice(0, 64) + '…', 'oaep2')]),
-        el('div', { class: differ ? 'verdict good' : 'verdict' }, [
-          differ ? '✓ The two ciphertexts differ in this run.' : 'The two ciphertexts matched in this run.',
-        ]),
         el('p', { class: 'fine' }, [
           'The display shows prefixes; the comparison uses both full ciphertexts. This illustrates randomized encryption. OAEP security depends on correctly chosen parameters and fresh, unpredictable randomness. Comparing two outputs cannot establish security.',
         ]),
       ]);
       oaepOutput.replaceChildren(oaepBlock);
-      status.replaceChildren();
+      status.className = differ ? 'status ok' : 'status';
+      status.textContent = differ ? 'The two ciphertexts differ in this run.' : 'The two ciphertexts matched in this run.';
     } catch (err) {
       status.className = 'status bad';
       status.replaceChildren(el('span', {}, ['⚠ ' + (err as Error).message]));

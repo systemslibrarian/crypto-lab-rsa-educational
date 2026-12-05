@@ -7,7 +7,7 @@ Educational RSA is an interactive, browser-based walkthrough of the **RSA public
 ## When to Use It
 
 - **Establishing keys / encrypting a symmetric key over an untrusted channel** — RSA-OAEP lets a sender encrypt a short secret to a recipient's public key with no prior shared secret.
-- **Digital signatures and code/document signing** — RSA-PSS signatures let anyone verify authenticity and integrity using only the signer's public key.
+- **Digital signatures and code/document signing** — RSA-PSS verification checks a signature against the message and public key. Establishing who controls that key requires an authenticated binding.
 - **Interoperability with existing PKI** — RSA is ubiquitous in TLS certificates, S/MIME, and legacy systems, so it is the right choice when you must fit established standards.
 - **Teaching public-key cryptography** — RSA's arithmetic is simple enough to compute by hand on small numbers, making the easy-to-multiply / hard-to-factor "trapdoor" idea concrete.
 - **When NOT to use it:** do not use **textbook (unpadded) RSA** for anything real — it is deterministic and malleable. For new systems prefer elliptic-curve schemes (Ed25519/X25519) for smaller keys and faster operations, and never roll your own padding.
@@ -34,7 +34,7 @@ The key generator uses the inverse modulo φ(n) for its worked trace. With p = 5
 
 - **TLS certificates** — RSA was still the most common public-key type in certificates logged to Certificate Transparency when Cloudflare launched its [Radar CT dashboard](https://radar.cloudflare.com/certificate-transparency) ([Cloudflare blog, 26 September 2025](https://blog.cloudflare.com/new-regional-internet-traffic-and-certificate-transparency-insights-on-radar/): more than 65% RSA, the rest ECDSA, with ECDSA "increasingly adopted"); see the live dashboard for the current split. RSA signatures on certificates use RSASSA-PKCS1-v1_5 or RSASSA-PSS.
 - **SSH authentication** — OpenSSH uses RSA host and user keys (commonly 3072/4096-bit) with the `rsa-sha2-256` / `rsa-sha2-512` signature algorithms.
-- **S/MIME email** — [RFC 8551 §2.3](https://www.rfc-editor.org/rfc/rfc8551.html#section-2.3) (S/MIME 4.0) protects the per-message content key for each recipient with ECDH ephemeral-static (MUST), PKCS #1 v1.5 RSA key transport (MUST- — still required, but expected to be downgraded) or RSAES-OAEP (SHOULD+ — expected to be promoted to MUST; levels defined in [§1.3](https://www.rfc-editor.org/rfc/rfc8551.html#section-1.3)) for end-to-end encrypted enterprise mail.
+- **S/MIME email** — [RFC 8551 §2.3](https://www.rfc-editor.org/rfc/rfc8551.html#section-2.3) lists mechanisms sending and receiving agents need to support for protecting a content-encryption key. For the cited mechanisms it specifies ECDH ephemeral-static with P-256 or X25519 (both MUST), PKCS #1 v1.5 RSA key transport (MUST-), and RSAES-OAEP (SHOULD+). These levels describe implementation support. [§1.3](https://www.rfc-editor.org/rfc/rfc8551.html#section-1.3) explains the suffixes.
 - **Code signing** — Windows Authenticode, macOS `codesign`, and Java JAR signing all support RSA signatures to prove a binary was not tampered with.
 - **JSON Web Tokens (JWT)** — RFC 7518 `RS256/RS384/RS512` use RSASSA-PKCS1-v1_5; `PS256/PS384/PS512` use RSASSA-PSS.
 
