@@ -59,9 +59,9 @@ export function roundTripPanel(): HTMLElement {
     flowHost,
     el('h3', { class: 'rt-subhead' }, ['Why does raising to d undo raising to e?']),
     el('p', { class: 'lede' }, [
-      'Think of the numbers 0…n−1 as marks on a clock face. Encrypting jumps m to a ',
-      'scrambled spot. Decrypting takes exactly enough further jumps to land all the way ',
-      'back around on m. The exponent identity below shows why the two operations undo each other.',
+      'Think of the numbers 0…n−1 as marks on a clock face. Encryption maps m to the mark for c. ',
+      'Some inputs are fixed points, so both marks can coincide. Decryption returns to m. ',
+      'The exponent identity below shows why the two operations undo each other.',
     ]),
     clockHost,
     status,
@@ -119,6 +119,7 @@ function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElemen
   const kMul = ed / phi; // floor; ed = kMul*phi + 1 by construction
   const remainder = ed % phi; // === 1n
   const commonFactor = gcd(m, k.pub.n);
+  const fixedPoint = m === c && c === back;
 
   const SIZE = 260;
   const R = 104;
@@ -132,9 +133,10 @@ function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElemen
   svg.setAttribute('role', 'img');
   svg.setAttribute(
     'aria-label',
-    `A number clock with ${n} positions (0 to ${n - 1}). The message m = ${m} is at one mark. ` +
-      `Encrypting moves it to ciphertext c = ${c}. Decrypting moves it back to ${back}, the original mark, ` +
-      `because e·d = ${ed} equals ${kMul} times φ plus 1.`,
+    `A number clock with ${n} positions (0 to ${n - 1}). ` +
+      (fixedPoint
+        ? `The message m and c both equal ${m}. Both operations stay on that mark.`
+        : `The message m = ${m} maps to ciphertext c = ${c}. Decryption gives ${back}.`),
   );
 
   const pos = (val: number): { x: number; y: number } => {
@@ -200,10 +202,11 @@ function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElemen
 
   const encChord = chord(m, c, 'enc');
   const decChord = chord(c, back, 'dec');
-  svg.appendChild(encChord);
-  svg.appendChild(decChord);
-  svg.appendChild(marker(m, 'm', 'm'));
-  svg.appendChild(marker(c, 'c', 'c'));
+  if (fixedPoint) {
+    svg.appendChild(marker(m, 'm', 'm=c'));
+  } else {
+    svg.append(encChord, decChord, marker(m, 'm', 'm'), marker(c, 'c', 'c'));
+  }
 
   // The identity readout — the crux of the whole panel.
   const identity = el('div', { class: 'clock-identity' }, [
@@ -227,10 +230,14 @@ function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElemen
   ]);
 
   const legend = el('div', { class: 'clock-legend' }, [
-    legendItem('m', 'start: m = ' + m),
-    legendItem('c', 'after ^e: c = ' + c),
-    legendItem('enc', 'encrypt hop', true),
-    legendItem('dec', 'decrypt hop back', true),
+    ...(fixedPoint
+      ? [legendItem('m', 'unchanged: m = c = ' + m)]
+      : [
+          legendItem('m', 'start: m = ' + m),
+          legendItem('c', 'after ^e: c = ' + c),
+          legendItem('enc', 'encrypt hop', true),
+          legendItem('dec', 'decrypt hop back', true),
+        ]),
   ]);
 
   const replay = el('button', {
@@ -241,10 +248,16 @@ function renderClock(k: Keypair, m: bigint, c: bigint, back: bigint): HTMLElemen
   }, ['▶ Replay the round trip']);
 
   // Kick off the animation once on build.
-  requestAnimationFrame(() => animate(encChord, decChord, svg));
+  if (!fixedPoint) requestAnimationFrame(() => animate(encChord, decChord, svg));
 
   return el('div', { class: 'clock-wrap' }, [
-    el('div', { class: 'clock-figure' }, [svg, legend, replay]),
+    el('div', { class: 'clock-figure' }, [
+      svg,
+      legend,
+      fixedPoint
+        ? el('p', { class: 'fine' }, ['Encryption and decryption stay on the same mark for this input. The round trip still succeeds.'])
+        : replay,
+    ]),
     identity,
   ]);
 }

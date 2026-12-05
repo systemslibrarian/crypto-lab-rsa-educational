@@ -594,3 +594,30 @@ test('the signing digest reflects the UTF-8 bytes students enter', async ({ page
     await expect(digest).toHaveText(expected);
   }
 });
+
+test('the clock labels an unchanged RSA mark and retires the animation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const p = page.locator('#kg-p');
+  const q = page.locator('#kg-q');
+  const e = page.locator('#kg-e');
+  const generate = page.getByRole('button', { name: 'Generate', exact: true });
+  const clock = page.locator('#roundtrip');
+  await p.fill('5');
+  await q.fill('17');
+  await e.selectOption('5');
+  await generate.click();
+  await expect(clock.locator('.flow')).toContainText('c = 72');
+  await expect(clock.locator('.clock-svg')).toHaveAccessibleName(/m and c both equal 72/);
+  await expect(clock).toContainText('Encryption and decryption stay on the same mark');
+  await expect(clock.locator('.clock-svg .clock-label')).toHaveText('m=c');
+  await expect(clock.getByRole('button', { name: /Replay the round trip/ })).toHaveCount(0);
+  await e.selectOption('3');
+  await generate.click();
+  await expect(clock.locator('.flow')).toContainText('c = 13');
+  await expect(clock).not.toContainText('stay on the same mark');
+  await expect(clock.getByRole('button', { name: /Replay the round trip/ })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('#roundtrip')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
