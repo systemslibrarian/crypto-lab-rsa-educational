@@ -107,7 +107,9 @@ export function realWorldPanel(): HTMLElement {
     el('p', { class: 'fine' }, [
       'RSA implementations must treat decoding errors consistently. A historical risk is the PKCS #1 v1.5 padding oracle, covered in the ',
       el('a', { href: LINKS.rsaForge, target: '_blank', rel: 'noopener' }, ['RSA Forge lab']),
-      '. Production code should always use OAEP (encryption) or PSS (signatures), never raw RSA.',
+      '. Use the RSA scheme specified by your protocol and a vetted implementation. ',
+      el('a', { href: 'https://www.rfc-editor.org/rfc/rfc8017.html#section-7' }, ['PKCS #1 v2.2']),
+      ' requires OAEP support for new RSA encryption applications and retains RSAES-PKCS1-v1_5 for compatibility. For signatures, §8 requires RSA-PSS in new applications and retains RSA signature v1.5 for compatibility.',
     ]),
   ]);
 }

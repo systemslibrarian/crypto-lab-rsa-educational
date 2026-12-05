@@ -420,6 +420,16 @@ test('textbook RSA is shown to be deterministic — the same two ciphertexts, by
   await expect(verdict).not.toContainText('unexpected');
 });
 
+test('RSA scheme guidance distinguishes OAEP support from profile requirements', async ({ page }) => {
+  await page.goto('./');
+  const lesson = page.locator('#realworld');
+  await expect(lesson).toContainText('Use the RSA scheme specified by your protocol');
+  await expect(lesson).toContainText('requires OAEP support for new RSA encryption applications');
+  await expect(lesson).toContainText('retains RSAES-PKCS1-v1_5 for compatibility');
+  await expect(lesson.getByRole('link', { name: 'PKCS #1 v2.2' })).toHaveAttribute('href',
+    'https://www.rfc-editor.org/rfc/rfc8017.html#section-7');
+});
+
 test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', async ({ page }) => {
   const verdict = page.locator('#realworld [role=status]');
   await expect(verdict).toHaveCSS('display', 'block');
