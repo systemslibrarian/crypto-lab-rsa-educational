@@ -64,7 +64,10 @@ export function keygenPanel(): HTMLElement {
       const k = generateKeypair(p, q, e);
       setKey(k);
       status.className = 'status ok';
-      status.replaceChildren(el('span', {}, ['✓ valid keypair generated — shared with the panels below']));
+      const detail = p === 2n || q === 2n
+        ? ' Prime 2 is allowed here for arithmetic. RFC 8017 requires distinct odd primes.'
+        : '';
+      status.replaceChildren(el('span', {}, ['✓ valid keypair generated for this exercise — shared with the panels below.' + detail]));
       clear(trace);
       trace.append(renderSteps(keygenTrace(k)));
     } catch (err) {
@@ -97,7 +100,7 @@ export function keygenPanel(): HTMLElement {
 
   const panel = el('section', { class: 'panel', id: 'keygen' }, [
     el('h2', {}, ['2 · Generate a key, step by step']),
-    el('p', { class: 'lede' }, ['Choose two small primes from 2 through 65,537, or roll random ones. Every intermediate value is shown — nothing is hidden.']),
+    el('p', { class: 'lede' }, ['Choose two small primes from 2 through 65,537, or roll random ones. Every intermediate value is shown. Standards-compliant RSA uses distinct odd primes; this exercise also accepts 2 where an exponent is available.']),
     datalist,
     el('div', { class: 'controls' }, [
       labelled('Prime p', pInput),

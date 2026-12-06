@@ -61,6 +61,7 @@ export function generateKeypair(p: bigint, q: bigint, e: bigint): Keypair {
   const n = p * q;
   const phi = (p - 1n) * (q - 1n);
 
+  if (phi <= 2n) throw new KeygenError(`No exponent fits 1 < e < φ(n) = ${phi} for this pair. Choose a larger prime.`);
   if (e <= 1n) throw new KeygenError(`e must be > 1. e = 1 leaves the message unencrypted.`);
   if (e >= phi) throw new KeygenError(`This lesson chooses e < φ(n) = ${phi}.`);
   if (gcd(e, phi) !== 1n) {

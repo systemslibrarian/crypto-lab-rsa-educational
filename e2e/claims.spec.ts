@@ -94,6 +94,30 @@ test('the key survives an actual round trip: 42^e^d ≡ 42 (mod n)', async ({ pa
   expect(modexp(modexp(probe, k.e, k.n), k.d, k.n)).toBe(probe);
 });
 
+test('prime 2 is labelled as classroom arithmetic and an unavailable exponent is explained', async ({ page }) => {
+  const original = await pageKey(page);
+  const panel = page.locator('#keygen');
+  const generate = panel.getByRole('button', { name: 'Generate', exact: true });
+  await panel.getByLabel('Prime p', { exact: true }).fill('2');
+  await panel.getByLabel('Prime q', { exact: true }).fill('3');
+  await expect(panel.locator('#kg-e option')).toHaveCount(0);
+  await generate.click();
+  await expect(panel.getByRole('status')).toContainText('No exponent fits 1 < e < φ(n) = 2');
+  await expect(panel.getByRole('status')).toContainText(`still use the generated key n = ${original.n}`);
+  await expect(panel.locator('.steps')).toHaveCount(0);
+
+  await panel.getByLabel('Prime q', { exact: true }).fill('5');
+  await generate.click();
+  const key = await pageKey(page);
+  expect(key).toEqual({ p: 2n, q: 5n, n: 10n, phi: 4n, e: 3n, d: 3n });
+  expect(modexp(modexp(2n, key.e, key.n), key.d, key.n)).toBe(2n);
+  await expect(panel.getByRole('status')).toContainText('RFC 8017 requires distinct odd primes.');
+  await page.setViewportSize({ width: 380, height: 850 });
+  const audit = await new AxeBuilder({ page }).include('#keygen')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});
+
 test('rolling random primes produces a different but still-consistent key', async ({ page }) => {
   const before = await pageKey(page);
   await page.getByRole('button', { name: /Roll random primes/i }).click();

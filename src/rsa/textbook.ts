@@ -31,8 +31,8 @@ export function decrypt(c: bigint, priv: PrivateKey): TextbookResult {
 
 /**
  * A small SYNCHRONOUS stand-in for a real cryptographic hash (FNV-1a, reduced mod n).
- * Real RSA signs SHA-256(message); we use a toy hash purely so the signing trace is
- * inspectable and synchronous. Labeled toy so nobody mistakes it for SHA-256.
+ * RSA signature schemes apply a defined message encoding. This exercise uses
+ * a toy hash to keep its raw arithmetic trace inspectable and synchronous.
  */
 export function toyHash(message: string, n: bigint): bigint {
   let h = 0xcbf29ce484222325n;

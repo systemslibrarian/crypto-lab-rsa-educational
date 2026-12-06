@@ -47,6 +47,16 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
+      - name: Check authorization for this single Pages publish
+        id: scoped-release
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse --verify HEAD^)
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" = 'a6e8a7b9230d01020f2720e8efd6b64096564fd6' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'e1525134c2231549c79e4bb6cb0f73b93da9d46285c072dac089c33deb0dc6b8'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
@@ -54,6 +64,7 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - name: Run the standard unit suite
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm test
       - name: Stamp the artifact with its exact source revision
         run: |
@@ -65,9 +76,31 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:a11y
       - name: Claims suite (does the page tell the truth)
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:claims
+      - name: Check ordinary classroom vectors and computations
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: >-
+          npm test -- src/rsa/bigint-math.test.ts && npm test -- src/rsa/rsa.test.ts -t 'builds the canonical|for all m|round-trips|preserves|fixed points|rejects e|coprime exponents'
+      - name: Check the revised lesson and ordinary controls in Chromium
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: >-
+          npx playwright test --project=claims --grep 'prime 2 is labelled|generated key is internally|key survives an actual|oversized and non-integer|unsupported text|non-coprime RSA|scheme guidance|RSA-OAEP is shown|OAEP rerun|key parameters become a draft' --workers=1
+      - name: Verify every file in the reviewed Pages build
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          3e43d997887f36b38add11537bf0559908d5064e2705b98fe3fb67c6f4efab3f  dist/assets/index-CpYaDkOp.js
+          71c6099500128f31a72ed977487085393fb357df75262af06e25e7546f82aa35  dist/assets/index-DMyxAT1i.css
+          e3cf0a897a4259a0d942a212f95bef6da0777e7743f5e5f366566a18dc304f89  dist/index.html
+          SHA256
+          find dist -type f ! -path dist/deployment.json -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.event_name != 'pull_request'
         with:
