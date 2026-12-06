@@ -64,10 +64,10 @@ export function realWorldPanel(): HTMLElement {
       const differ = a !== b;
       const oaepBlock = el('div', { class: 'oaep-block' }, [
         el('h3', { class: 'ok-h' }, ['✓ RSA-OAEP (WebCrypto) — randomized']),
-        el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" once']), codeBox(a.slice(0, 64) + '…', 'oaep1')]),
-        el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" again']), codeBox(b.slice(0, 64) + '…', 'oaep2')]),
+        el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" once']), codeBox(a.slice(0, 64) + '…', 'OAEP ciphertext 1 prefix', { value: a, label: 'full OAEP ciphertext 1' })]),
+        el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" again']), codeBox(b.slice(0, 64) + '…', 'OAEP ciphertext 2 prefix', { value: b, label: 'full OAEP ciphertext 2' })]),
         el('p', { class: 'fine' }, [
-          'The display shows prefixes; the comparison uses both full ciphertexts. This illustrates randomized encryption. OAEP security depends on correctly chosen parameters and fresh, unpredictable randomness. Comparing two outputs cannot establish security.',
+          'The display shows prefixes. The comparison and Copy buttons use the full 256-byte ciphertexts. This illustrates randomized encryption. OAEP security depends on correctly chosen parameters and fresh, unpredictable randomness. Comparing two outputs cannot establish security.',
         ]),
       ]);
       oaepOutput.replaceChildren(oaepBlock);

@@ -491,6 +491,37 @@ test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', as
   expect(violations).toEqual([]);
 });
 
+test('OAEP copy returns each complete ciphertext rather than its displayed prefix', async ({ page }) => {
+  await page.evaluate(() => {
+    const encrypt = SubtleCrypto.prototype.encrypt;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { sessionStorage.setItem('copied-ciphertext', text); } },
+    });
+    SubtleCrypto.prototype.encrypt = async function (...args: Parameters<SubtleCrypto['encrypt']>) {
+      const ciphertext = await encrypt.apply(this, args);
+      const hex = Array.from(new Uint8Array(ciphertext), byte => byte.toString(16).padStart(2, '0')).join('');
+      const count = Number(sessionStorage.getItem('ciphertext-count') ?? '0') + 1;
+      sessionStorage.setItem('ciphertext-count', String(count));
+      sessionStorage.setItem(`full-ciphertext-${count}`, hex);
+      return ciphertext;
+    };
+  });
+  await page.getByRole('button', { name: /Run the real OAEP comparison/i }).click();
+  const block = page.locator('#realworld .oaep-block');
+  await expect(block).toBeVisible({ timeout: 30_000 });
+  const stored = (name: string) => page.evaluate(key => sessionStorage.getItem(key), name);
+  for (const i of [1, 2]) {
+    const full = await stored(`full-ciphertext-${i}`);
+    expect(full).toMatch(/^[0-9a-f]{512}$/);
+    await expect(block.locator('.codebox__value').nth(i - 1)).toHaveText(full!.slice(0, 64) + '…');
+    const copy = block.locator('.codebox__copy').nth(i - 1);
+    await copy.press('Enter');
+    expect(await stored('copied-ciphertext')).toBe(full);
+    await expect(copy).toHaveAccessibleName(`Copy full OAEP ciphertext ${i}`);
+  }
+});
+
 test('an OAEP rerun clears old evidence and is independent of the textbook key', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const button = page.getByRole('button', { name: /Run the real OAEP comparison/i });

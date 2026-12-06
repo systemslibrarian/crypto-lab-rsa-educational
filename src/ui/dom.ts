@@ -60,7 +60,11 @@ export function disclosure(summary: string, body: Node, summaryId?: string): HTM
  * This was invisible until the 1.4.10 reflow fix landed, because until then the
  * box was never narrower than its content and so never scrolled at all.
  */
-export function codeBox(value: string, label?: string): HTMLElement {
+export function codeBox(
+  value: string,
+  label?: string,
+  clipboard?: { value: string; label: string },
+): HTMLElement {
   const pre = el(
     'code',
     { class: 'codebox__value', tabindex: '0', role: 'group', 'aria-label': label ?? 'value' },
@@ -71,8 +75,8 @@ export function codeBox(value: string, label?: string): HTMLElement {
     {
       class: 'codebox__copy',
       type: 'button',
-      'aria-label': `Copy ${label ?? 'value'}`,
-      onclick: () => navigator.clipboard?.writeText(value),
+      'aria-label': `Copy ${clipboard?.label ?? label ?? 'value'}`,
+      onclick: () => navigator.clipboard?.writeText(clipboard?.value ?? value),
     },
     ['Copy'],
   );
