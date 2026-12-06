@@ -35,9 +35,10 @@ function introHeader(): HTMLElement {
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">RSA secures TLS handshakes, code signing, and email. Its safety rests
-      on the hardness of the RSA problem — factoring n breaks it, but breaking it is not known to require
-      factoring — and on padding like OAEP, since textbook RSA is broken in practice.</p>
+      <p class="cl-hero-why-text">RSA can encrypt short secrets with a scheme such as RSA-OAEP
+      or sign data with a scheme such as RSASSA-PSS. TLS 1.3 uses RSA for signatures
+      when an RSA key is selected. Each use needs an appropriate scheme and sound keys.
+      Factoring the modulus breaks the key, and RSA can fail in other ways.</p>
     </aside>`;
   return h;
 }

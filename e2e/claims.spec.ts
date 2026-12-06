@@ -277,6 +277,14 @@ test('square-and-multiply operation counts add up to the total the page advertis
 
 // -------------------------------------------------------------- Section 3½
 
+test('the introduction separates RSA encryption from signatures', async ({ page }) => {
+  await page.goto('/');
+  const summary = page.getByRole('complementary', { name: 'Why it matters' });
+  await expect(summary).toContainText(/encrypt short secrets with a scheme such as RSA-OAEP/);
+  await expect(summary).toContainText(/sign data with a scheme such as RSASSA-PSS/);
+  await expect(summary).toContainText(/TLS 1.3 uses RSA for signatures/);
+});
+
 test('the round-trip picture shows real values that close the loop', async ({ page }) => {
   const k = await pageKey(page);
   const nodes = page.locator('#roundtrip .flow-node__main');
