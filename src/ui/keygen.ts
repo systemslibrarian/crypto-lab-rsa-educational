@@ -16,7 +16,7 @@ import { getKey, setKey } from './store';
 const SMALL_PRIMES = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 257, 263];
 
 export function keygenPanel(): HTMLElement {
-  // Defaults give n = 67591 (16 bits) — small enough to factor instantly, big enough
+  // Defaults give n = 67591 (17 bits) — small enough to factor instantly, big enough
   // to hold a 2-character message so the encrypt/real-world panels work on first load.
   const primeAttrs = { type: 'number', min: '2', max: MAX_EDUCATIONAL_PRIME.toString(), step: '1', inputmode: 'numeric', class: 'num' };
   const pInput = el('input', { ...primeAttrs, id: 'kg-p', value: '257' }) as HTMLInputElement;

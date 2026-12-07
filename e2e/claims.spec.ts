@@ -88,6 +88,16 @@ test('generated key is internally consistent: n = p·q, φ = (p−1)(q−1), e·
   await expect(page.locator('#keygen .status')).toContainText('valid keypair generated');
 });
 
+test('the key diagram distinguishes the public modulus from the private exponent', async ({ page }) => {
+  const overview = page.locator('#overview');
+  await expect(overview.getByRole('heading', { name: /Public key \(n, e\)/ })).toBeVisible();
+  await expect(overview.getByRole('heading', { name: /Private key \(n, d\)/ })).toBeVisible();
+  await expect(overview.locator('.keycard.priv')).toContainText('The modulus n is shared with the public key. The private exponent d is secret.');
+  const scan = await new AxeBuilder({ page }).include('#overview')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the key survives an actual round trip: 42^e^d ≡ 42 (mod n)', async ({ page }) => {
   const k = await pageKey(page);
   const probe = 42n % k.n;
@@ -420,6 +430,7 @@ test('factoring the weak key really recovers p, q and d — checked against n', 
 
 test('the 2048-bit card distinguishes model estimates from observed factoring', async ({ page }) => {
   const strong = page.locator('#breaks .scale-card.strong');
+  await expect(strong.getByRole('heading')).toHaveText('2048-bit modulus model');
   await expect(strong.locator('.verdict')).toContainText('MODEL ESTIMATE — factoring was not run');
   await expect(strong.locator('.verdict')).not.toHaveClass(/good/);
   await expect(strong.getByRole('button')).toBeDisabled();

@@ -28,8 +28,8 @@ export function overviewPanel(): HTMLElement {
         el('p', {}, ['Shared with anyone. Used to encrypt to you, and to verify your signatures.']),
       ]),
       el('div', { class: 'keycard priv' }, [
-        el('h3', {}, ['🔑 Private key (d, n)']),
-        el('p', {}, ['Kept secret. Used to decrypt messages sent to you, and to sign.']),
+        el('h3', {}, ['🔑 Private key (n, d)']),
+        el('p', {}, ['The modulus n is shared with the public key. The private exponent d is secret. It is used for decryption or signing, depending on the scheme.']),
       ]),
     ]),
   ]);

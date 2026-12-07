@@ -57,7 +57,7 @@ export function whatBreaksPanel(): HTMLElement {
       el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Recovered primes p, q']), codeBox(`${factors.p} × ${factors.q}`, 'factors')]),
       el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Reconstructed private d']), codeBox(d.toString(), 'd')]),
       el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Anyone can now decrypt']), codeBox(`${c} → ${recovered}`, 'decrypt')]),
-      el('p', { class: 'fine' }, [`Strategy: ${factors.strategy}, ${factors.iterations} iterations. This is why real keys are not 16 bits.`]),
+      el('p', { class: 'fine' }, [`Strategy: ${factors.strategy}, ${factors.iterations} iterations. This run used the displayed ${n.toString(2).length}-bit classroom modulus.`]),
     );
   }
 
@@ -65,8 +65,8 @@ export function whatBreaksPanel(): HTMLElement {
     const years = projectFactoringYears(2048);
     const exp = Math.floor(Math.log10(years));
     big.append(
-      el('h3', {}, ['A real key — ', el('span', { class: 'mono' }, ['n = 2048 bits'])]),
-      el('p', {}, ['617 decimal digits. The “Factor it!” button is deliberately disabled here.']),
+      el('h3', {}, ['2048-bit modulus model']),
+      el('p', {}, ['A 2048-bit modulus has 617 decimal digits. The projection uses only the bit length.']),
       el('button', { id: 'wb-factor-2048', type: 'button', class: 'btn', disabled: true }, ['Factoring unavailable at this size']),
       el('div', { class: 'verdict' }, ['MODEL ESTIMATE — factoring was not run']),
       el('p', { class: 'fine' }, [
