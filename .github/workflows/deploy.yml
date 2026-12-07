@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -46,16 +47,6 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Check authorization for this single Pages publish
-        id: scoped-release
-        run: |
-          set -euo pipefail
-          parent=$(git rev-parse --verify HEAD^)
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = 'bbee69397ac4f750556398191a00928b1a391f2e' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '8eadedd999d733cd57cb2de0a1722e12dd58655497b7d89facd3d58d33c3990c'
-          echo 'approved=true' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
@@ -63,7 +54,6 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - name: Run the standard unit suite
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm test
       - name: Stamp the artifact with its exact source revision
         run: |
@@ -75,31 +65,9 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:a11y
       - name: Claims suite (does the page tell the truth)
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:claims
-      - name: Check ordinary classroom vectors and computations
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: >-
-          npm test -- src/rsa/bigint-math.test.ts && npm test -- src/rsa/rsa.test.ts -t 'builds the canonical|for all m|round-trips|preserves|fixed points|rejects e|coprime exponents'
-      - name: Check the revised lesson and ordinary controls in Chromium
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: >-
-          npx playwright test --project=claims --grep 'trace identifies|operation counts|round trip agrees|unsupported text|draft until|real RSA-OAEP' --workers=1
-      - name: Verify every file in the reviewed Pages build
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          141f24d8793babec151eb30bf7ec9a05dd235519fcf4a68be5af90e2e1f92124  dist/assets/index-DIBdURpR.js
-          71c6099500128f31a72ed977487085393fb357df75262af06e25e7546f82aa35  dist/assets/index-DMyxAT1i.css
-          a2536c69954cfcf3cc6391ec4cb60003db2c9fe6ffdce551186e6f4446db3389  dist/index.html
-          SHA256
-          find dist -type f ! -path dist/deployment.json -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
-
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.event_name != 'pull_request'
         with:
