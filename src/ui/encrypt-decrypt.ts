@@ -28,7 +28,7 @@ export function encryptDecryptPanel(): HTMLElement {
           explainEncoding(msg.value, m),
           row('Ciphertext c = m^e mod n', c.value.toString()),
           row('Decrypted c^d mod n', `${back.value}  →  "${decodeMessage(back.value)}"`, back.value === m),
-          disclosure('Show the encryption math (square-and-multiply)', samHost(m, k.pub.e, k.pub.n), 'ed-math-toggle'),
+          disclosure('Explore square-and-multiply', samHost(m, k.pub.e, k.pub.n), 'ed-math-toggle'),
         );
         status.className = 'status warn';
         status.replaceChildren(el('span', {}, ['⚠ Textbook RSA — no padding. Teaching only, never use raw RSA for real messages.']));
@@ -89,10 +89,13 @@ function explainEncoding(text: string, m: bigint): HTMLElement {
  */
 function samHost(m: bigint, realE: bigint, n: bigint): HTMLElement {
   const view = el('div', { class: 'sam-view' });
+  const scope = el('p', { class: 'sam-scope', role: 'status' });
   const render = (e: bigint): void => {
-    clear(view);
-    const { steps } = modexpTraced(m, e, n);
-    view.append(renderModexp(m, e, n, steps));
+    const { result, steps } = modexpTraced(m, e, n);
+    scope.textContent = e === realE
+      ? `This trace uses the active key and gives the ciphertext above: ${result}.`
+      : `This example uses e = ${e} and gives ${result}. Choose e = ${realE} to trace the ciphertext above.`;
+    view.replaceChildren(renderModexp(m, e, n, steps));
   };
 
   const tinyBtn = el('button', { id: 'ed-e-tiny', type: 'button', class: 'btn primary', onclick: () => { setActive(tinyBtn); render(3n); } }, ['Tiny exponent (e = 3)']);
@@ -110,6 +113,7 @@ function samHost(m: bigint, realE: bigint, n: bigint): HTMLElement {
   render(3n); // start tiny
   return el('div', { class: 'sam-wrap' }, [
     el('div', { class: 'controls sam-controls', role: 'group', 'aria-label': 'Exponent size for the trace' }, [tinyBtn, realBtn]),
+    scope,
     view,
     el('p', { class: 'fine' }, ['The small exponent makes the steps easy to read. It does not by itself break RSA. This trace shows arithmetic, not resistance to timing or power leakage. Implementations use measures such as constant-time private operations and blinding to limit particular leaks.']),
   ]);

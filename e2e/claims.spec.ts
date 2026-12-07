@@ -285,6 +285,29 @@ test('square-and-multiply operation counts add up to the total the page advertis
   await expect(enc.locator('.sam-bit')).toHaveCount(k.e.toString(2).length);
 });
 
+test('the square-and-multiply trace identifies which result uses the active key', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 });
+  const enc = page.locator('#encrypt');
+  const k = await pageKey(page);
+  expect(k.e).not.toBe(3n);
+  const m = 0x4869n;
+  const ciphertext = modexp(m, k.e, k.n);
+  const shortExample = modexp(m, 3n, k.n);
+  expect(shortExample).not.toBe(ciphertext);
+
+  await enc.locator('details.trace summary').press('Enter');
+  const scope = enc.locator('.sam-scope');
+  await expect(scope).toHaveText(`This example uses e = 3 and gives ${shortExample}. Choose e = ${k.e} to trace the ciphertext above.`);
+  expect(await rowValue(enc, 'Ciphertext c')).toBe(ciphertext.toString());
+
+  const active = enc.getByRole('button', { name: /Real key exponent/ });
+  await active.press('Space');
+  await expect(active).toBeFocused();
+  await expect(active).toHaveAttribute('aria-pressed', 'true');
+  await expect(scope).toHaveText(`This trace uses the active key and gives the ciphertext above: ${ciphertext}.`);
+  expect((await new AxeBuilder({ page }).include('#encrypt').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+});
+
 // -------------------------------------------------------------- Section 3½
 
 test('the introduction separates RSA encryption from signatures', async ({ page }) => {
