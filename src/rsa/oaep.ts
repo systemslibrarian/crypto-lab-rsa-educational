@@ -1,7 +1,7 @@
 // Realistic-mode RSA via WebCrypto. This is the ONLY path framed as production-
 // appropriate (Invariant #4). WebCrypto cannot import the tiny textbook keys, so it
 // generates its own 2048-bit RSA-OAEP key; the panel's lesson is the randomized,
-// non-deterministic ciphertext — contrasted with deterministic textbook RSA.
+// non-deterministic scheme — contrasted with deterministic textbook RSA.
 
 function subtle(): SubtleCrypto {
   const c = (globalThis as { crypto?: Crypto }).crypto;
@@ -32,7 +32,7 @@ export async function generateOaepKey(): Promise<OaepKey> {
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-/** OAEP-encrypt a UTF-8 string. Randomized: two calls on the same input differ. */
+/** OAEP-encrypt a UTF-8 string. Repeated calls use fresh randomness and can differ. */
 export async function oaepEncrypt(key: OaepKey, message: string): Promise<Uint8Array> {
   const data = enc.encode(message) as BufferSource;
   const ct = await subtle().encrypt({ name: 'RSA-OAEP' }, key.publicKey, data);

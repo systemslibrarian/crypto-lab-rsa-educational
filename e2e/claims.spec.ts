@@ -491,6 +491,23 @@ test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', as
   expect(violations).toEqual([]);
 });
 
+test('equal OAEP outputs report a match throughout the result', async ({ page }) => {
+  await page.evaluate(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    let response: ArrayBuffer | undefined;
+    crypto.subtle.encrypt = async (algorithm, key, bytes) => {
+      response ??= await encrypt(algorithm, key, bytes);
+      return response.slice(0);
+    };
+  });
+  await page.getByRole('button', { name: /Run the real OAEP comparison/i }).click();
+  const lesson = page.locator('#realworld');
+  await expect(lesson.getByRole('status')).toContainText('The two ciphertexts matched in this run.');
+  await expect(lesson.getByRole('status')).not.toHaveClass(/ok/);
+  await expect(lesson.getByRole('heading', { name: /RSA-OAEP.*matching ciphertexts/ })).toBeVisible();
+  await expect(lesson.locator('.oaep-block .fine')).toContainText('Comparing two outputs cannot establish security.');
+});
+
 test('OAEP copy returns each complete ciphertext rather than its displayed prefix', async ({ page }) => {
   await page.evaluate(() => {
     const encrypt = SubtleCrypto.prototype.encrypt;

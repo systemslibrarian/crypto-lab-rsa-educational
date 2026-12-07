@@ -63,7 +63,9 @@ export function realWorldPanel(): HTMLElement {
       const b = toHex(await oaepEncrypt(oaepKey, 'Hi'));
       const differ = a !== b;
       const oaepBlock = el('div', { class: 'oaep-block' }, [
-        el('h3', { class: 'ok-h' }, ['✓ RSA-OAEP (WebCrypto) — randomized']),
+        el('h3', { class: differ ? 'ok-h' : 'warn-h' }, [
+          differ ? 'RSA-OAEP (WebCrypto) — different ciphertexts' : 'RSA-OAEP (WebCrypto) — matching ciphertexts',
+        ]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" once']), codeBox(a.slice(0, 64) + '…', 'OAEP ciphertext 1 prefix', { value: a, label: 'full OAEP ciphertext 1' })]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Encrypt "Hi" again']), codeBox(b.slice(0, 64) + '…', 'OAEP ciphertext 2 prefix', { value: b, label: 'full OAEP ciphertext 2' })]),
         el('p', { class: 'fine' }, [
