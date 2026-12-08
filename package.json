@@ -14,7 +14,8 @@
     "test:claims": "playwright test --project=claims",
     "test:e2e:all": "playwright test",
     "test:maintenance": "node --test tests/maintenance-controls.node.mjs",
-    "test:publish-request": "node --test tests/publish-request.node.mjs"
+    "test:publish-request": "node --test tests/publish-request.node.mjs",
+    "test:student-mutations": "node mutations/check-student-challenge.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -22,5 +23,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
     "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6"
   }
 }

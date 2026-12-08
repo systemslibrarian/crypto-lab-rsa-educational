@@ -402,3 +402,34 @@ input.text { min-width: 12rem; width: 100%; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
+#attack-challenge.student-workspace {
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--bg-elev);
+  --student-surface: var(--bg-elev);
+  --student-surface-2: var(--bg-inset);
+  --student-surface-3: var(--bg);
+  --student-border: var(--border-color);
+  --student-border-strong: var(--control-border);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-muted);
+  --student-text-muted: var(--text-muted);
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent);
+  --student-accent-ink: #0e1116;
+  --student-neutral: var(--text-muted);
+  --student-neutral-bg: var(--bg-inset);
+  --student-warning: var(--warn);
+  --student-warning-bg: var(--bg);
+  --student-alarm: var(--alarm);
+  --student-alarm-bg: var(--bg);
+  --student-alarm-ink: var(--alarm);
+  --student-ok: var(--good);
+  --student-ok-bg: var(--bg);
+  --student-ok-ink: var(--good);
+  --student-mono: var(--mono);
+  min-width: 0;
+}
+:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }
+#attack-challenge.student-workspace select { appearance: auto; background-image: none; }

@@ -63,3 +63,15 @@ No environment variables are required. Run the crypto unit tests with `npm test`
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"Whether you eat or drink, or whatever you do, do all to the glory of God." — 1 Corinthians 10:31*
+
+## Attack Challenge
+
+Students write their own attack on RSA encryption in JavaScript, in the shared
+Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
+commit). The program names two messages and gets the encryption of one of them.
+
+- **Textbook RSA:** encrypting m0 itself and comparing wins every game.
+- **RSA-OAEP control (2048-bit, WebCrypto):** the same program scores 1/2.
+
+The game, the predictions and the checker's 11 tested mutations are in
+[docs/attack-challenge.md](docs/attack-challenge.md).

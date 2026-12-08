@@ -170,6 +170,13 @@ async function expectChordsDrawn(page: Page, label: string): Promise<void> {
       inlineTransition: (e as SVGElement).style.transition,
     }))
   );
+  // Since f0e575f a fixed point (m = c = back) is drawn as one 'm=c' mark with no
+  // chords at all, by design: there is no hop to draw. Otherwise both hops exist.
+  const fixedPoint = (await page.locator('.clock-label', { hasText: 'm=c' }).count()) > 0;
+  if (fixedPoint) {
+    expect(chords.length, `a fixed point draws no chords in state: ${label}`).toBe(0);
+    return;
+  }
   expect(chords.length, `both clock chords must exist in state: ${label}`).toBe(2);
   expect(
     chords.filter((c) => c.offset !== '0px' || c.inlineTransition !== ''),
@@ -276,7 +283,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // Guarded: the student runner's sandboxed iframes run init scripts too, and have no localStorage.
+  await page.addInitScript((t) => { if (window.top === window) localStorage.setItem('theme', t); }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -498,7 +506,11 @@ export async function expectFocusIndicators(page: Page, label: string): Promise<
   // phantom defect per scroller across every state.
   const missing: string[] = [];
   for (const t of targets) {
+    // A region that is not rendered in this state (inside a closed <details>, say)
+    // cannot take focus from anyone, so it has no indicator to check here. It is
+    // checked in the states where it is shown.
     const info = await t.evaluate((el) => {
+      if (!el.checkVisibility()) return null;
       (el as HTMLElement).focus();
       const cs = getComputedStyle(el);
       return {
@@ -512,6 +524,7 @@ export async function expectFocusIndicators(page: Page, label: string): Promise<
         shadow: cs.boxShadow,
       };
     });
+    if (info === null) continue;
     const paints =
       (info.outlineStyle !== 'none' && info.outlineWidth > 0) || info.shadow !== 'none';
     if (!info.focusVisible) {

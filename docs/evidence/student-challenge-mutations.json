@@ -1,0 +1,188 @@
+{
+  "recordedAt": "2026-12-08T02:22:51.620Z",
+  "baselinePassed": 10,
+  "baselineBuildPassed": true,
+  "validationCommand": "npm run build",
+  "sources": {
+    "src/rsa/ind-challenge.ts": "4c8f6168eb4626ba56e76e395277830ddce053da0ea80362d790ac1bd2968e4a"
+  },
+  "testsSha256": {
+    "src/rsa/ind-challenge.test.ts": "85f744bbaa06adba1a83eff691eef85deff02bf50331027a8c3a534a9df27ede"
+  },
+  "runnerSha256": "45b313e81f99c1f49ffa93247f40b7ededbcb39145e565c34962608e34d465a2",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
+    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+  },
+  "mutations": [
+    {
+      "name": "inverted scorer",
+      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "failureMessages": [
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:29:57\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger oaep: a fresh 2048-bit key; the challenge decrypts to m_b and repeated encryptions differ",
+        "worked program re-encryption wins every textbook game"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "768eb3a059070a1680e18df81954efeb3818f64592c6bbea44f6628b5c678fd2"
+      },
+      "killed": true
+    },
+    {
+      "name": "reversed worlds",
+      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "failureMessages": [
+        "AssertionError: expected 313090361n to be 1836622365n // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:27:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ],
+      "otherFailures": [
+        "worked program re-encryption wins every textbook game"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "dfb7bcb34c630d53342490f8c7ece13e3fbee7a9852d3329b795cf36c42135d4"
+      },
+      "killed": true
+    },
+    {
+      "name": "fixed coin",
+      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "failureMessages": [
+        "AssertionError: expected 1727231576n to be 3154671978n // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:27:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger oaep: a fresh 2048-bit key; the challenge decrypts to m_b and repeated encryptions differ",
+        "worked program re-encryption answers 1 on every OAEP game, so it wins exactly when b = 1"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "0982bb1dfaa106a4847b3512e5ec1ec22732888e1d9442cfc5d768f6035782be"
+      },
+      "killed": true
+    },
+    {
+      "name": "textbook ciphertext unpadded",
+      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "failureMessages": [
+        "AssertionError: expected 7 to be 8 // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:28:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "0bfbb9fbfd1e66a376f9922025ddef4ee14d0bb82a08bf2079bc1960a32e30e4"
+      },
+      "killed": true
+    },
+    {
+      "name": "message length bound loosened",
+      "owner": "IND-CPA challenger accepts only 1 to 3 printable ASCII characters",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:59:96\n    at file:///home/claude/src/crypto-lab-rsa-educational/node_modu"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "0db79466930bdbba561c7350234d97fd2ab27cd3d3676258defd4ee9bd870ebd"
+      },
+      "killed": true
+    },
+    {
+      "name": "equal messages accepted",
+      "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ ciphertext: '17559ae0' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:70:45\n    at asy"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger both worlds give identical representations and identical exact errors"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "105442666253b53d3a95e1961f138741ea3762084efb7aef41e869b4eb79984a"
+      },
+      "killed": true
+    },
+    {
+      "name": "second challenge permitted",
+      "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ ciphertext: '4cadf41f' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:75:60\n    at asy"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "ae1f019e83f980bb3400f33e7334272f687221ac0c93f582ce95b6b6f4c6aa89"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"'43ad9dbd'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:71:43\n    at async file:///home/"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "19d4b224ba4408943c61ba1cd32fed24c59b4bafbcd4afcf3ccbc19993cb63b0"
+      },
+      "killed": true
+    },
+    {
+      "name": "17th encryption permitted",
+      "owner": "IND-CPA challenger allows at most 16 encrypt calls",
+      "failureMessages": [
+        "Error: promise resolved \"'19c015db'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:83:41\n    at async file:///home/"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "1f78526ed76a0a656053f55abaa80dd25362e85b9e700b8367c5a5ee63876378"
+      },
+      "killed": true
+    },
+    {
+      "name": "scored with a query outstanding",
+      "owner": "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:89:31\n    at async file:///home/claude/src/crypto-lab-rsa-educational/nod"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "8d8ee3e86370d532cf20c31c18babe3600e807146099bd33b0a7da924b541083"
+      },
+      "killed": true
+    },
+    {
+      "name": "game stays open after finish",
+      "owner": "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
+      "failureMessages": [
+        "Error: promise resolved \"'19bbbeef'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:93:42\n    at async file:///home/"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "342dc59e24732fa861e784675a96cea9ee2e9d6e8e8a4811baa1bfd378a00e6f"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 10,
+  "restored": true,
+  "allKilled": true
+}

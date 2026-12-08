@@ -7,6 +7,7 @@ import { signVerifyPanel } from './ui/sign-verify';
 import { whatBreaksPanel } from './ui/what-breaks';
 import { realWorldPanel } from './ui/real-world';
 import { relatedPanel } from './ui/related';
+import { rsaChallengePanel } from './student-challenge';
 
 const app = document.getElementById('app');
 if (!app) throw new Error('#app mount point missing');
@@ -19,6 +20,7 @@ app.append(
   roundTripPanel(),
   signVerifyPanel(),
   whatBreaksPanel(),
+  rsaChallengePanel(),
   realWorldPanel(),
   relatedPanel(),
 );
@@ -38,7 +40,8 @@ function introHeader(): HTMLElement {
       <p class="cl-hero-why-text">RSA can encrypt short secrets with a scheme such as RSA-OAEP
       or sign data with a scheme such as RSASSA-PSS. TLS 1.3 uses RSA for signatures
       when an RSA key is selected. Each use needs an appropriate scheme and sound keys.
-      Factoring the modulus breaks the key, and RSA can fail in other ways.</p>
+      Factoring the modulus breaks the key, but breaking it is not known to require
+      factoring, and RSA can fail in other ways.</p>
     </aside>`;
   return h;
 }
