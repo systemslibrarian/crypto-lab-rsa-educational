@@ -554,6 +554,7 @@ test('equal OAEP outputs report a match throughout the result', async ({ page })
   await expect(lesson.getByRole('status')).toContainText('The two ciphertexts matched in this run.');
   await expect(lesson.getByRole('status')).not.toHaveClass(/ok/);
   await expect(lesson.getByRole('heading', { name: /RSA-OAEP.*matching ciphertexts/ })).toBeVisible();
+  await expect(lesson.locator('.oaep-block .fine')).toContainText('The cause of the match remains undetermined.');
   await expect(lesson.locator('.oaep-block .fine')).toContainText('Comparing two outputs cannot establish security.');
 });
 
