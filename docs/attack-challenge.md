@@ -24,7 +24,11 @@ This is IND-CPA, the indistinguishability game for public-key encryption.
 | Program | Exercise | Predicted success |
 |---|---|---|
 | Encrypt m0 yourself and compare | Textbook | 1: deterministic encryption repeats |
-| Same | OAEP | 1/2: a fresh seed per encryption means no match, so it always answers 1 |
+| Same | OAEP | Approximately 1/2: each encryption draws a fresh random seed, so matches are extremely unlikely. |
+
+An independent guess is correct with probability 1/2 on each trial. Report the
+observed fraction correct and its confidence interval. Individual batches can
+finish above or below 1/2.
 
 A 4096-bit textbook key scores exactly the same 1: the attack never factors n.
 
@@ -41,8 +45,8 @@ A 4096-bit textbook key scores exactly the same 1: the attack never factors n.
   validated with exact messages. Failures are sticky. No answer is scored
   while a query is outstanding.
 - **Both worlds.** They give identical shapes and identical errors.
-- **The worked program.** It wins every textbook game, and answers 1 on every
-  OAEP game.
+- **The worked program.** It wins each tested textbook game and answers 1 in the
+  tested OAEP cases.
 
 `npm run test:student-mutations` applies 11 mutations to the challenger. Each
 must be caught by its named owning assertion. The evidence is in

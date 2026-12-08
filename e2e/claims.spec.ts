@@ -69,6 +69,21 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#keygen .status')).toHaveClass(/ok/);
 });
 
+test('the OAEP control separates its expected rate from a finite batch score', async ({ page }) => {
+  const challenge = page.locator('#attack-challenge');
+  await expect(challenge).toContainText('The score is the fraction of correct answers in this batch.');
+  await challenge.locator('#student-exercise').selectOption('rsa-oaep');
+  const note = challenge.getByText('Public worked attack and its prediction', { exact: true });
+  await note.press('Enter');
+  await expect(note).toBeFocused();
+  await expect(challenge.locator('#student-reference-values')).toBeVisible();
+  await expect(challenge.locator('#student-reference-values')).toContainText('Expected success is approximately 1/2');
+  await expect(challenge.locator('#student-reference-values')).toContainText('Finite batches can finish above or below 1/2.');
+  const scan = await new AxeBuilder({ page }).include('#student-reference')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 // ---------------------------------------------------------------- Section 2
 
 test('generated key is internally consistent: n = p·q, φ = (p−1)(q−1), e·d ≡ 1 mod φ', async ({ page }) => {

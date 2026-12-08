@@ -71,7 +71,7 @@ Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
 commit). The program names two messages and gets the encryption of one of them.
 
 - **Textbook RSA:** encrypting m0 itself and comparing wins every game.
-- **RSA-OAEP control (2048-bit, WebCrypto):** the same program scores 1/2.
+- **RSA-OAEP control (2048-bit, WebCrypto):** the same program has an expected success rate close to 1/2. A finite batch can finish above or below that rate.
 
 The game, the predictions and the checker's 11 tested mutations are in
 [docs/attack-challenge.md](docs/attack-challenge.md).

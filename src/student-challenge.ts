@@ -43,7 +43,7 @@ export const rsaExercises: readonly StudentExercise<0 | 1>[] = [
     {
       source: REENCRYPT_ATTACK,
       title: 'The same program against OAEP',
-      prediction: 'Success 1/2. Your own encryption of "YES" uses a different random seed from the challenger’s, so it never matches; the program always answers 1, and b = 1 half the time.',
+      prediction: 'Expected success is approximately 1/2 for this control. Fresh random seeds make a ciphertext match extremely unlikely. Finite batches can finish above or below 1/2.',
       explanation: 'Randomized padding is what makes a public-key scheme able to win this game at all. RSA-OAEP is proved IND-CCA2 secure in the random-oracle model, assuming RSA is hard to invert. That is a theorem about every efficient program, which no batch can show.',
     }),
 ];
@@ -57,7 +57,7 @@ export function rsaChallengePanel(): HTMLElement {
     heading: 'Attack Challenge: which message was encrypted?',
     kicker: 'WRITE, PREDICT, TEST',
     intro: 'Write your own attack on RSA encryption in JavaScript. You choose two messages; the challenger encrypts one of them. Predict how often your program names the right one, then see what padding changes.',
-    rules: 'Each game makes a fresh key and flips a fair coin. Your program returns 0 or 1. The score is the distinguishing success rate; 1/2 is a coin flip. A malformed request, a 17th encryption, an exception or a timeout aborts the batch. OAEP games generate a 2048-bit key each, so batches take a few seconds.',
+    rules: 'Each game makes a fresh key and flips a fair coin. Your program returns 0 or 1. The score is the fraction of correct answers in this batch. Independent guesses average 1/2 over repeated games, and individual batches vary. A malformed request, a 17th encryption, an exception or a timeout aborts the batch. OAEP games generate a 2048-bit key each, so batches take a few seconds.',
     classroom: {
       title: 'A classroom experiment',
       steps: [
