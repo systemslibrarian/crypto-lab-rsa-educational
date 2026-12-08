@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { modexp } from './bigint-math';
 import { encodeMessage } from './textbook';
-import { createRsaChallenge, ENCRYPT_LIMIT, parseMessage, type RsaMode } from './ind-challenge';
+import { createRsaChallenge, encryptHex, ENCRYPT_LIMIT, parseMessage, type RsaMode } from './ind-challenge';
 import { REENCRYPT_ATTACK } from '../student-challenge';
 
 const bitByte = (b: number) => ({ randomBytes: () => Uint8Array.of(b) });
@@ -28,6 +28,13 @@ describe('IND-CPA challenger', () => {
       expect(ciphertext.length).toBe(Math.ceil(n.length / 2) * 2);
       expect((await game.finish((b & 1) as 0 | 1)).won).toBe(true);
     }
+  });
+
+  it('pads every textbook ciphertext to the width of the modulus', async () => {
+    // n = 3233 = 61·53 is two bytes; 'A' = 65 encrypts to 65^17 mod 3233 = 0xae6 (computed with Python),
+    // whose natural hex has only three digits. Every ciphertext must be four, so length never hints at c.
+    const keys = { mode: 'textbook' as const, pub: { n: 3233n, e: 17n }, nBytes: 2, publicKey: {} };
+    expect(await encryptHex(keys, 'A')).toBe('0ae6');
   });
 
   it('textbook: the encrypt oracle is the same deterministic map', async () => {

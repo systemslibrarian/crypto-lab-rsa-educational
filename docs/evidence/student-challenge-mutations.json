@@ -1,15 +1,15 @@
 {
-  "recordedAt": "2026-12-08T02:22:51.620Z",
-  "baselinePassed": 10,
+  "recordedAt": "2026-12-08T02:31:36.863Z",
+  "baselinePassed": 11,
   "baselineBuildPassed": true,
   "validationCommand": "npm run build",
   "sources": {
     "src/rsa/ind-challenge.ts": "4c8f6168eb4626ba56e76e395277830ddce053da0ea80362d790ac1bd2968e4a"
   },
   "testsSha256": {
-    "src/rsa/ind-challenge.test.ts": "85f744bbaa06adba1a83eff691eef85deff02bf50331027a8c3a534a9df27ede"
+    "src/rsa/ind-challenge.test.ts": "26363ec2b59d48ad5535b653a4ab3f0ca9dc20ce3ebf98d21955bdab421b0cfe"
   },
-  "runnerSha256": "45b313e81f99c1f49ffa93247f40b7ededbcb39145e565c34962608e34d465a2",
+  "runnerSha256": "22c304f62c701fa096f4e7031e981fe535d5c589318e6ce5a76eff8ea0c16fed",
   "sharedRunner": {
     "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
     "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
@@ -19,7 +19,7 @@
       "name": "inverted scorer",
       "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:29:57\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:29:57\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
       ],
       "otherFailures": [
         "IND-CPA challenger oaep: a fresh 2048-bit key; the challenge decrypts to m_b and repeated encryptions differ",
@@ -36,7 +36,7 @@
       "name": "reversed worlds",
       "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
       "failureMessages": [
-        "AssertionError: expected 313090361n to be 1836622365n // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:27:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+        "AssertionError: expected 446107368n to be 196518836n // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:27:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
       ],
       "otherFailures": [
         "worked program re-encryption wins every textbook game"
@@ -52,7 +52,7 @@
       "name": "fixed coin",
       "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
       "failureMessages": [
-        "AssertionError: expected 1727231576n to be 3154671978n // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:27:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+        "AssertionError: expected 1670304986n to be 1464457034n // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:27:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
       ],
       "otherFailures": [
         "IND-CPA challenger oaep: a fresh 2048-bit key; the challenge decrypts to m_b and repeated encryptions differ",
@@ -67,9 +67,9 @@
     },
     {
       "name": "textbook ciphertext unpadded",
-      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "owner": "IND-CPA challenger pads every textbook ciphertext to the width of the modulus",
       "failureMessages": [
-        "AssertionError: expected 7 to be 8 // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:28:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+        "AssertionError: expected 'ae6' to be '0ae6' // Object.is equality\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:37:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
@@ -83,7 +83,7 @@
       "name": "message length bound loosened",
       "owner": "IND-CPA challenger accepts only 1 to 3 printable ASCII characters",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:59:96\n    at file:///home/claude/src/crypto-lab-rsa-educational/node_modu"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:66:96\n    at file:///home/claude/src/crypto-lab-rsa-educational/node_modu"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
@@ -97,7 +97,7 @@
       "name": "equal messages accepted",
       "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
       "failureMessages": [
-        "Error: promise resolved \"{ ciphertext: '17559ae0' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:70:45\n    at asy"
+        "Error: promise resolved \"{ ciphertext: '315a7de2' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:77:45\n    at asy"
       ],
       "otherFailures": [
         "IND-CPA challenger both worlds give identical representations and identical exact errors"
@@ -113,7 +113,7 @@
       "name": "second challenge permitted",
       "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
       "failureMessages": [
-        "Error: promise resolved \"{ ciphertext: '4cadf41f' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:75:60\n    at asy"
+        "Error: promise resolved \"{ ciphertext: '390f503f' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:82:60\n    at asy"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
@@ -127,7 +127,7 @@
       "name": "forgotten sticky failure",
       "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
       "failureMessages": [
-        "Error: promise resolved \"'43ad9dbd'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:71:43\n    at async file:///home/"
+        "Error: promise resolved \"'3dd6aecd'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:78:43\n    at async file:///home/"
       ],
       "otherFailures": [
         "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1"
@@ -143,7 +143,7 @@
       "name": "17th encryption permitted",
       "owner": "IND-CPA challenger allows at most 16 encrypt calls",
       "failureMessages": [
-        "Error: promise resolved \"'19c015db'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:83:41\n    at async file:///home/"
+        "Error: promise resolved \"'55060ade'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:90:41\n    at async file:///home/"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
@@ -157,7 +157,7 @@
       "name": "scored with a query outstanding",
       "owner": "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:89:31\n    at async file:///home/claude/src/crypto-lab-rsa-educational/nod"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:96:31\n    at async file:///home/claude/src/crypto-lab-rsa-educational/nod"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
@@ -171,7 +171,7 @@
       "name": "game stays open after finish",
       "owner": "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
       "failureMessages": [
-        "Error: promise resolved \"'19bbbeef'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-AKxJ4b/src/rsa/ind-challenge.test.ts:93:42\n    at async file:///home/"
+        "Error: promise resolved \"'6f3bac3e'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /tmp/rsa-educational-challenge-mutations-TwhnlF/src/rsa/ind-challenge.test.ts:100:42\n    at async file:///home"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
@@ -182,7 +182,7 @@
       "killed": true
     }
   ],
-  "restoredPassed": 10,
+  "restoredPassed": 11,
   "restored": true,
   "allKilled": true
 }

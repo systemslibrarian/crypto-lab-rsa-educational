@@ -27,7 +27,7 @@ const owners = {
   "inverted scorer": "textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
   "reversed worlds": "textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
   "fixed coin": "textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
-  "textbook ciphertext unpadded": "textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+  "textbook ciphertext unpadded": "pads every textbook ciphertext to the width of the modulus",
   "message length bound loosened": "accepts only 1 to 3 printable ASCII characters",
   "equal messages accepted": "refuses malformed challenges with exact messages, once only, and failures are fatal",
   "second challenge permitted": "refuses malformed challenges with exact messages, once only, and failures are fatal",
