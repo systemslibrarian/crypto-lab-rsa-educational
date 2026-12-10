@@ -29,7 +29,7 @@ jobs:
           actual=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d' ' -f1)
           test "$actual" = 'e80cc2689ce423bd7ef4b2a63a198da5fce6fc8eb896f6f6c47d3cb4f8e07e95'
           git diff --check HEAD^ HEAD
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
