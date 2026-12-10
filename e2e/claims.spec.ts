@@ -586,7 +586,44 @@ test('OAEP copy returns each complete ciphertext rather than its displayed prefi
     await copy.press('Enter');
     expect(await stored('copied-ciphertext')).toBe(full);
     await expect(copy).toHaveAccessibleName(`Copy full OAEP ciphertext ${i}`);
+    await expect(block.getByText(`Copied full OAEP ciphertext ${i}.`, { exact: true })).toBeVisible();
   }
+});
+
+test('RSA challenge outcome labels identify which message was encrypted', async ({ page }) => {
+  const panel = page.getByRole('region', { name: 'Student Attack Challenge' });
+  const construction = panel.getByLabel('Construction to investigate');
+  const results = panel.getByRole('table', { name: /Completed games in this run/ });
+  for (const mode of ['rsa-textbook', 'rsa-oaep']) {
+    await construction.selectOption(mode);
+    await expect(results.getByRole('rowheader', { name: 'Bit 0 · Encrypt m0' })).toBeVisible();
+    await expect(results.getByRole('rowheader', { name: 'Bit 1 · Encrypt m1' })).toBeVisible();
+    await expect(results.getByText('Random strings', { exact: false })).toHaveCount(0);
+  }
+});
+
+test('clipboard refusal leaves the full OAEP value available for manual copying', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new DOMException('Clipboard blocked', 'NotAllowedError'); } },
+    });
+  });
+  await page.getByRole('button', { name: /Run the real OAEP comparison/i }).click();
+  const block = page.locator('#realworld .oaep-block');
+  const value = block.getByRole('group', { name: 'OAEP ciphertext 1 prefix' });
+  await expect(value).toBeVisible({ timeout: 30_000 });
+  const prefix = (await value.innerText()).slice(0, 64);
+  const copy = block.getByRole('button', { name: 'Copy full OAEP ciphertext 1' });
+  await copy.press('Enter');
+  await expect(copy).toBeFocused();
+  const fullValue = block.getByRole('group', { name: 'full OAEP ciphertext 1' });
+  await expect(fullValue).toHaveText(new RegExp(`^${prefix}[0-9a-f]{448}$`));
+  await expect(block.locator('[aria-live="polite"]').filter({ hasText: 'Clipboard unavailable' }))
+    .toHaveText('Clipboard unavailable. Select the value to copy it manually.');
+  const { violations } = await new AxeBuilder({ page }).include('#realworld .oaep-block').analyze();
+  expect(violations).toEqual([]);
 });
 
 test('an OAEP rerun clears old evidence and is independent of the textbook key', async ({ page }) => {

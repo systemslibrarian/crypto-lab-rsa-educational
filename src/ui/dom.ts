@@ -70,15 +70,37 @@ export function codeBox(
     { class: 'codebox__value', tabindex: '0', role: 'group', 'aria-label': label ?? 'value' },
     [value],
   );
+  const fullValue = clipboard?.value ?? value;
+  const fullLabel = clipboard?.label ?? label ?? 'value';
+  const feedback = el('span', { class: 'codebox__feedback', 'aria-live': 'polite' });
+  let copying = false;
   const copy = el(
     'button',
     {
       class: 'codebox__copy',
       type: 'button',
-      'aria-label': `Copy ${clipboard?.label ?? label ?? 'value'}`,
-      onclick: () => navigator.clipboard?.writeText(clipboard?.value ?? value),
+      'aria-label': `Copy ${fullLabel}`,
+      onclick: async () => {
+        if (copying) return;
+        copying = true;
+        feedback.textContent = '';
+        try {
+          const browserClipboard = navigator.clipboard;
+          if (!browserClipboard?.writeText) {
+            throw new Error('Clipboard unavailable');
+          }
+          await browserClipboard.writeText(fullValue);
+          feedback.textContent = `Copied ${fullLabel}.`;
+        } catch {
+          pre.textContent = fullValue;
+          pre.setAttribute('aria-label', fullLabel);
+          feedback.textContent = 'Clipboard unavailable. Select the value to copy it manually.';
+        } finally {
+          copying = false;
+        }
+      },
     },
     ['Copy'],
   );
-  return el('div', { class: 'codebox' }, [pre, copy]);
+  return el('div', { class: 'codebox' }, [pre, copy, feedback]);
 }

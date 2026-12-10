@@ -225,6 +225,8 @@ input.text { min-width: 12rem; width: 100%; }
 .codebox__value:focus-visible { outline: 2px solid var(--accent-edge); outline-offset: 2px; }
 .codebox__copy { background: var(--bg-inset); border: 1px solid var(--control-border); color: var(--text-muted); border-radius: 6px; padding: 0 0.7rem; cursor: pointer; }
 .codebox__copy:hover { color: var(--link); border-color: var(--accent-edge); }
+.codebox__feedback { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.875rem; }
+.codebox__feedback:empty { position: absolute; }
 
 /* Verdicts — paired icon + text + color (never color alone) */
 .verdict { border-radius: 8px; padding: 0.6rem 0.8rem; font-weight: 600; }

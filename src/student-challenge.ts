@@ -52,26 +52,34 @@ export function rsaChallengePanel(): HTMLElement {
   const panel = document.createElement('section');
   panel.id = 'attack-challenge';
   panel.setAttribute('aria-label', 'Student Attack Challenge');
-  queueMicrotask(() => mountStudentWorkspace(panel, {
-    exercises: rsaExercises,
-    heading: 'Attack Challenge: which message was encrypted?',
-    kicker: 'WRITE, PREDICT, TEST',
-    intro: 'Write your own attack on RSA encryption in JavaScript. You choose two messages; the challenger encrypts one of them. Predict how often your program names the right one, then see what padding changes.',
-    rules: 'Each game makes a fresh key and flips a fair coin. Your program returns 0 or 1. The score is the fraction of correct answers in this batch. Independent guesses average 1/2 over repeated games, and individual batches vary. A malformed request, a 17th encryption, an exception or a timeout aborts the batch. OAEP games generate a 2048-bit key each, so batches take a few seconds.',
-    classroom: {
-      title: 'A classroom experiment',
-      steps: [
-        'Encrypt the same message twice in the panel above and note that the ciphertext repeats.',
-        'Write the re-encrypt program and predict its success against textbook RSA.',
-        'Run it on RSA-OAEP. Explain the result in terms of what each encryption draws at random.',
-        'Explain why a 4096-bit textbook key would score exactly the same as this small one.',
-      ],
-      handIn: 'Submit your program, predictions, exported JSON, batch history and Wilson intervals, and a paragraph on why deterministic public-key encryption cannot hide which of two known messages was sent.',
-      link: { href: 'https://github.com/systemslibrarian/crypto-lab-rsa-educational/blob/main/docs/attack-challenge.md', label: 'Instructor and student worksheet' },
-    },
-    defaultTrials: 20,
-    maxTrials: 200,
-    exportFilename: 'rsa-educational-ind-cpa-experiment.json',
-  }));
+  queueMicrotask(() => {
+    mountStudentWorkspace(panel, {
+      exercises: rsaExercises,
+      heading: 'Attack Challenge: which message was encrypted?',
+      kicker: 'WRITE, PREDICT, TEST',
+      intro: 'Write your own attack on RSA encryption in JavaScript. You choose two messages; the challenger encrypts one of them. Predict how often your program names the right one, then see what padding changes.',
+      rules: 'Each game makes a fresh key and flips a fair coin. Your program returns 0 or 1. The score is the fraction of correct answers in this batch. Independent guesses average 1/2 over repeated games, and individual batches vary. A malformed request, a 17th encryption, an exception or a timeout aborts the batch. OAEP games generate a 2048-bit key each, so batches take a few seconds.',
+      classroom: {
+        title: 'A classroom experiment',
+        steps: [
+          'Encrypt the same message twice in the panel above and note that the ciphertext repeats.',
+          'Write the re-encrypt program and predict its success against textbook RSA.',
+          'Run it on RSA-OAEP. Explain the result in terms of what each encryption draws at random.',
+          'Explain why a 4096-bit textbook key would score exactly the same as this small one.',
+        ],
+        handIn: 'Submit your program, predictions, exported JSON, batch history and Wilson intervals, and a paragraph on why deterministic public-key encryption cannot hide which of two known messages was sent.',
+        link: { href: 'https://github.com/systemslibrarian/crypto-lab-rsa-educational/blob/main/docs/attack-challenge.md', label: 'Instructor and student worksheet' },
+      },
+      defaultTrials: 20,
+      maxTrials: 200,
+      exportFilename: 'rsa-educational-ind-cpa-experiment.json',
+    });
+    // The shared workspace defaults to a real-or-random game. In RSA's
+    // challenge, the bit selects one of two messages in either construction.
+    for (const bit of [0, 1]) {
+      const label = panel.querySelector(`#student-bit${bit}-guess0`)?.closest('tr')?.querySelector('th[scope="row"]');
+      if (label) label.textContent = `Bit ${bit} · Encrypt m${bit}`;
+    }
+  });
   return panel;
 }
