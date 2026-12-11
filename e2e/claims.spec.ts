@@ -800,3 +800,39 @@ test('the clock labels an unchanged RSA mark and retires the animation', async (
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+test('a failed random prime draw identifies the active key and permits a keyboard retry', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const panel = page.locator('#keygen');
+  const roll = panel.getByRole('button', { name: /Roll random primes/ });
+  const status = panel.getByRole('status');
+  const before = await pageKey(page);
+  const ciphertextBefore = await rowValue(page.locator('#encrypt'), 'Ciphertext c');
+  await page.evaluate(() => {
+    const original = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = () => {
+      crypto.getRandomValues = original;
+      throw new DOMException('Classroom randomness unavailable', 'OperationError');
+    };
+  });
+
+  await roll.press('Enter');
+  await expect(status).toContainText('No new random key was generated. Roll again to retry.');
+  await expect(status).toContainText(`Other panels still use the generated key n = ${before.n}, e = ${before.e}.`);
+  await expect(status).not.toHaveClass(/ok/);
+  await expect(roll).toBeFocused();
+  expect(await pageKey(page)).toEqual(before);
+  expect(await rowValue(page.locator('#encrypt'), 'Ciphertext c')).toBe(ciphertextBefore);
+  const audit = await new AxeBuilder({ page }).include('#keygen')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+
+  await roll.press('Enter');
+  await expect(status).toHaveClass(/ok/);
+  await expect(roll).toBeFocused();
+  const after = await pageKey(page);
+  expect(after.n).toBe(after.p * after.q);
+  expect((after.e * after.d) % after.phi).toBe(1n);
+  expect(errors).toEqual([]);
+});

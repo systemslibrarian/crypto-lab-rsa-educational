@@ -112,7 +112,14 @@ export function keygenPanel(): HTMLElement {
         type: 'button',
         class: 'btn',
         onclick: () => {
-          const k = randomKeypair(16);
+          let k: ReturnType<typeof randomKeypair>;
+          try {
+            k = randomKeypair(16);
+          } catch {
+            status.className = 'status bad';
+            status.textContent = 'No new random key was generated. Roll again to retry.' + activeKeyNote();
+            return;
+          }
           pInput.value = k.p.toString();
           qInput.value = k.q.toString();
           refreshExponents();
