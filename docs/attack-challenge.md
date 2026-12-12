@@ -1,53 +1,53 @@
-# Attack Challenge: which message was encrypted?
+# Challenge: which message was encrypted?
 
-Worksheet for instructors and students. The challenge is the **Attack Challenge**
-section after "What breaks" on the live page. It runs in the shared Crypto Lab
-student runner (`crypto-lab-hidden-bit`), pinned at a reviewed commit.
+Worksheet for instructors and students. The live **Challenge** runs Python in
+the shared Crypto Lab worker runner, pinned at an immutable reviewed release.
+The downloadable kit mirrors the same game for a local Python environment.
 
 ## The game
 
-This is IND-CPA, the indistinguishability game for public-key encryption.
+1. Every trial samples a fresh RSA key and fair hidden bit.
+2. `public_key(None)` returns only the declared public key.
+3. `encrypt(message: bytes)` permits at most sixteen public encryptions of
+   one-to-three-byte printable ASCII messages.
+4. `challenge((m0, m1))` accepts one pair of distinct messages and encrypts the
+   message selected by the hidden bit.
+5. `def adversary(oracle) -> int:` returns exactly 0 for `m0` or 1 for `m1`.
+   Malformed or repeated calls fail the trial closed.
 
-1. Each game makes a fresh key pair and draws a fair bit b.
-2. The program may call `publicKey(null)`, and `encrypt(text)` up to 16 times.
-   Anyone holding the public key can encrypt.
-3. It names two messages, m0 and m1, each 1 to 3 printable ASCII characters,
-   and receives the encryption of m_b. It guesses b.
+This is the two-message indistinguishability experiment for public-key
+encryption. The browser reports success, signed advantage `2p − 1`, and a
+Wilson interval derived only from that run.
 
-| Exercise | Encryption | Key |
-|---|---|---|
-| Textbook | c = m^e mod n, no padding | this lab's small key (16-bit primes) |
-| Control | RSA-OAEP with SHA-256, via WebCrypto | fresh 2048-bit key |
+## Predictions derived before implementation
 
-## Predictions, worked out before the code
+| Construction | Named equality program | Predicted result |
+| --- | --- | --- |
+| Textbook RSA | Encrypt `m0` and compare full fixed-width ciphertexts | Exact success 1 and signed advantage 1 because the public operation is deterministic |
+| RSA-OAEP control | Run the same equality test | Expected success approximately 1/2 under the fair bit; finite batches vary, and a ciphertext collision is possible but extraordinarily unlikely |
 
-| Program | Exercise | Predicted success |
-|---|---|---|
-| Encrypt m0 yourself and compare | Textbook | 1: deterministic encryption repeats |
-| Same | OAEP | Approximately 1/2: each encryption draws a fresh random seed, so matches are extremely unlikely. |
+The OAEP experiment illustrates why this equality attack stops working. It is
+not an experimental proof of IND-CCA security and says nothing about key
+generation, side channels, protocol error handling, or a deployment beyond the
+declared browser oracle.
 
-An independent guess is correct with probability 1/2 on each trial. Report the
-observed fraction correct and its confidence interval. Individual batches can
-finish above or below 1/2.
+## Verification
 
-A 4096-bit textbook key scores exactly the same 1: the attack never factors n.
+`src/rsa/ind-challenge.test.ts` independently recomputes textbook ciphertexts,
+checks both challenge worlds, validates fixed widths and the sixteen-query
+budget, reproduces the shared browser/Python fixture, and checks the OAEP
+control. Browser tests cover the standard panel, result lifecycle, sharing,
+runtime-load failure, exceptions, wrong types, timeout recovery, and both
+legacy fragments.
 
-## How the checker is tested
+The Tier A mutation runner inverts each challenger/checker condition one at a
+time, requires a changed production-bundle hash and a named failed assertion,
+then proves that the restored source reproduces the baseline hash.
 
-`src/rsa/ind-challenge.test.ts` covers the following:
+## Further reading
 
-- **Textbook RSA.** The textbook challenge is m_b^e mod n under the published
-  key, recomputed with the lab's own `modexp`.
-- **The `encrypt` oracle.** It is the same deterministic map.
-- **OAEP.** The key is 2048-bit, the challenge has the right size, and
-  repeated encryptions differ.
-- **The rules.** Messages, challenge pairs and encryption counts are
-  validated with exact messages. Failures are sticky. No answer is scored
-  while a query is outstanding.
-- **Both worlds.** They give identical shapes and identical errors.
-- **The worked program.** It wins each tested textbook game and answers 1 in the
-  tested OAEP cases.
-
-`npm run test:student-mutations` applies 11 mutations to the challenger. Each
-must be caught by its named owning assertion. The evidence is in
-`docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+- **RSA construction.** R. L. Rivest, A. Shamir and L. Adleman, “A Method for Obtaining Digital Signatures and Public-Key Cryptosystems,” Massachusetts Institute of Technology, 1978; [doi:10.21236/ada606588](https://doi.org/10.21236/ada606588). Library ID CL10132.
+- **Factoring scale.** Shi Bai, Emmanuel Thomé and Paul Zimmermann, “Factorisation of RSA-704 with CADO-NFS,” IACR Cryptology ePrint Archive, Report 2012/369, 2012; [official IACR ePrint publication](https://eprint.iacr.org/2012/369) (no DOI). Library ID CL9728.
+- **Textbook RSA deployment failure.** Jeffrey Knockel, Thomas Ristenpart and Jedidiah Crandall, “When Textbook RSA is Used to Protect the Privacy of Hundreds of Millions of Users,” arXiv, 2018; [doi:10.48550/arxiv.1802.03367](https://doi.org/10.48550/arxiv.1802.03367). Library ID ARX-1802.03367v1.
+- **RSA and OAEP specification.** B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016; [doi:10.17487/rfc8017](https://doi.org/10.17487/rfc8017). Library ID CL18904.
+- **Physical leakage boundary.** Pierre-Alain Fouque, Sébastien Kunz-Jacques, Gwenaëlle Martinet, Frédéric Muller and Frédéric Valette, “Power Attack on Small RSA Public Exponent,” Lecture Notes in Computer Science, 2006, pp. 339–353; [doi:10.1007/11894063_27](https://doi.org/10.1007/11894063_27)

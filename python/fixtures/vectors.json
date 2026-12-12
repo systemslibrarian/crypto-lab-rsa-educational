@@ -1,0 +1,8 @@
+[
+  {
+    "name": "fixed-width textbook RSA public operation",
+    "publicKey": { "n": "ffe000ff", "e": "00010001" },
+    "messages": ["A", "NO", "YES"],
+    "ciphertexts": ["a9ad8f5e", "e4d07815", "c9160f7a"]
+  }
+]

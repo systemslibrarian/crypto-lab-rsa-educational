@@ -163,6 +163,18 @@ async function expectNotBlank(page: Page, label: string): Promise<void> {
  *    that passes in the configuration it is meant to distinguish is not a check.
  */
 async function expectChordsDrawn(page: Page, label: string): Promise<void> {
+  const noResult = await page.locator('#roundtrip .status').textContent();
+  if (noResult?.includes('has no round-trip result')) {
+    expect(
+      await page.locator('#roundtrip .flow, #roundtrip .clock-svg').count(),
+      `an invalid message must retire the old round-trip diagram in state: ${label}`
+    ).toBe(0);
+    expect(
+      await page.locator('#roundtrip .clock-chord').count(),
+      `an invalid message must not leave stale clock chords in state: ${label}`
+    ).toBe(0);
+    return;
+  }
   const chords = await page.$$eval('.clock-chord', (els) =>
     els.map((e) => ({
       sel: e.getAttribute('class') ?? '',
@@ -288,6 +300,12 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
+  // The current shared shell intentionally presents dark only, but this lab
+  // still ships a complete light-token set. Exercise those dormant tokens too
+  // because the fleet contract requires both theme surfaces to stay accessible.
+  if (theme === 'light') {
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+  }
   expect(
     await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     'reduced-motion emulation must actually be in effect'
@@ -936,7 +954,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#kg-e option')).toHaveCount(0);
   await scanAt('keygen rejected: composite p, exponent list emptied');
 
-  // ── A key so small the round-trip picture takes its other branch ────────
+  // ── A key so small the current message has no round-trip result ─────────
   //
   // n = 15 (p = 3, q = 5) is the smallest key this lab can build. Reaching it at
   // all is a regression test for two source bugs this gate found:
@@ -956,10 +974,11 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#keygen .step')).toHaveCount(7);
   await expect(page.locator('#breaks .break-out')).toBeEmpty();
   await expect(page.locator('#breaks .scale-card.weak')).toContainText('n = 15');
-  await expect(page.locator('#roundtrip .flow-node').first()).toContainText('(number)');
+  await expect(page.locator('#roundtrip .status')).toContainText('has no round-trip result');
+  await expect(page.locator('#roundtrip .flow-node, #roundtrip .clock-svg')).toHaveCount(0);
   await expect(page.locator('#realworld .io-row__label').first()).toContainText('Encrypt m = 2');
   await expect(page.locator('#encrypt .status')).toHaveClass(/\bbad\b/);
-  await scanAt('n = 15 — the smallest key, round trip on its integer branch');
+  await scanAt('n = 15 — the smallest key, stale round-trip retired');
 
   await page.getByRole('button', { name: /Factor it!/ }).click();
   await expect(page.locator('#breaks .verdict.alarm')).toBeVisible();

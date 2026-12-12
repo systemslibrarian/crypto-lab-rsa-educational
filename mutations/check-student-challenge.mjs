@@ -7,7 +7,7 @@
  *
  * Writes test-results/student-challenge-mutations.json as evidence.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -28,13 +28,17 @@ const owners = {
   "reversed worlds": "textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
   "fixed coin": "textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
   "textbook ciphertext unpadded": "pads every textbook ciphertext to the width of the modulus",
-  "message length bound loosened": "accepts only 1 to 3 printable ASCII characters",
+  "message byte type omitted": "accepts only 1 to 3 printable ASCII bytes",
+  "message length bound loosened": "accepts only 1 to 3 printable ASCII bytes",
+  "message lower printable bound loosened": "accepts only 1 to 3 printable ASCII bytes",
+  "message upper printable bound loosened": "accepts only 1 to 3 printable ASCII bytes",
   "equal messages accepted": "refuses malformed challenges with exact messages, once only, and failures are fatal",
   "second challenge permitted": "refuses malformed challenges with exact messages, once only, and failures are fatal",
   "forgotten sticky failure": "refuses malformed challenges with exact messages, once only, and failures are fatal",
   "17th encryption permitted": "allows at most 16 encrypt calls",
   "scored with a query outstanding": "rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
   "game stays open after finish": "rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
+  "invalid answer coerced": "rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -43,19 +47,24 @@ const mutations = [
   ["reversed worlds", [[C, "const ciphertext = bit === 1 ? c1 : c0;", "const ciphertext = bit === 0 ? c1 : c0;"]]],
   ["fixed coin", [[C, "const bit = (raw[0] & 1) as 0 | 1;", "const bit = ((raw[0] & 0) + 1) as 0 | 1;"]]],
   ["textbook ciphertext unpadded", [[C, "return c.toString(16).padStart(keys.nBytes * 2, '0');", "return c.toString(16);"]]],
-  ["message length bound loosened", [[C, "/^[\\x20-\\x7e]{1,3}$/", "/^[\\x20-\\x7e]{1,4}$/"]]],
+  ["message byte type omitted", [[C, "if (!(raw instanceof Uint8Array)) throw", "if (false && !(raw instanceof Uint8Array)) throw"]]],
+  ["message length bound loosened", [[C, "raw.length > MAX_MESSAGE_CHARS", "raw.length > MAX_MESSAGE_CHARS + 1"]]],
+  ["message lower printable bound loosened", [[C, "byte < 0x20", "byte < 0x1f"]]],
+  ["message upper printable bound loosened", [[C, "byte > 0x7e", "byte > 0x7f"]]],
   ["equal messages accepted", [[C, "if (m0 === m1) throw", "if (m0 === m1 && m0 === '') throw"]]],
   ["second challenge permitted", [[C, "if (used >= 1) throw", "if (used >= 2) throw"]]],
   ["forgotten sticky failure", [[C, "if (failure) throw failure;", "if (false) throw failure;"]]],
   ["17th encryption permitted", [[C, "if (encryptions >= ENCRYPT_LIMIT) throw", "if (encryptions > ENCRYPT_LIMIT) throw"]]],
   ["scored with a query outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
+  ["invalid answer coerced", [[C, "if (answer !== 0 && answer !== 1) return fail(new TypeError('Return exactly 0 (m0 was encrypted) or 1 (m1 was encrypted).'));", "if (answer !== 0 && answer !== 1) return 0;"]]],
 ];
 
 const evidence = {
   recordedAt: new Date().toISOString(),
   baselinePassed: 0,
   baselineBuildPassed: false,
+  baselineBundle: undefined,
   validationCommand: 'npm run build',
   sources: Object.fromEntries(Object.entries(originals).map(([file, text]) => [file, digest(text)])),
   testsSha256: Object.fromEntries(TESTS.map((file) => [file, digest(readFileSync(join(root, file), 'utf8'))])),
@@ -67,9 +76,34 @@ const evidence = {
   allKilled: false,
 };
 
+function productionBundle() {
+  const dist = join(temporary, 'dist');
+  const files = [];
+  const walk = (directory) => {
+    for (const name of readdirSync(directory).sort()) {
+      const absolute = join(directory, name);
+      if (statSync(absolute).isDirectory()) walk(absolute);
+      else if (!name.endsWith('.map')) files.push(absolute);
+    }
+  };
+  walk(dist);
+  const bundleHash = createHash('sha256');
+  for (const file of files) {
+    bundleHash.update(file.slice(dist.length + 1));
+    bundleHash.update('\0');
+    bundleHash.update(readFileSync(file));
+    bundleHash.update('\0');
+  }
+  const entry = files.map((file) => file.slice(dist.length + 1))
+    .find((file) => /^assets\/index-[A-Za-z0-9_-]+\.js$/.test(file));
+  if (!entry) throw new Error('Production build has no index-<hash>.js entry.');
+  return { sha256: bundleHash.digest('hex'), entry, files: files.map((file) => file.slice(dist.length + 1)) };
+}
+
 function requireBuild(label) {
   const result = spawnSync('npm', ['run', 'build'], { cwd: temporary, encoding: 'utf8', timeout: 300_000, maxBuffer: 16 * 1024 * 1024 });
   if (result.error || result.status !== 0) throw new Error(`${label} did not typecheck and build: ${result.error ?? result.stdout + result.stderr}`);
+  return productionBundle();
 }
 
 function runTests() {
@@ -94,7 +128,7 @@ const SKIP = new Set(['node_modules', '.git', 'dist', 'test-results', 'playwrigh
 try {
   cpSync(root, temporary, { recursive: true, filter: (src) => !SKIP.has(src.slice(root.length + 1).split(/[\\/]/)[0]) });
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
-  requireBuild('Baseline');
+  evidence.baselineBundle = requireBuild('Baseline');
   evidence.baselineBuildPassed = true;
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
@@ -107,7 +141,8 @@ try {
       if (current.split(before).length !== 2) throw new Error(`Mutation anchor must occur exactly once: ${name}`);
       writeFileSync(join(temporary, file), current.replace(before, after));
     }
-    requireBuild(`Mutation ${name}`);
+    const mutatedBundle = requireBuild(`Mutation ${name}`);
+    if (mutatedBundle.sha256 === evidence.baselineBundle.sha256) throw new Error(`Mutation did not change the production bundle: ${name}`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find((test) => test.name.endsWith(owners[name]));
@@ -121,19 +156,23 @@ try {
       otherFailures: result.failedAssertions.filter((t) => t !== owner).map((t) => t.name),
       typecheckPassed: true,
       buildPassed: true,
+      bundle: mutatedBundle,
+      bundleChanged: true,
       mutatedSha256: Object.fromEntries(edits.map(([file]) => [file, digest(readFileSync(join(temporary, file), 'utf8'))])),
       killed: true,
     });
     console.log(`KILLED: ${name} (${owner.name}).`);
   }
   restoreAll();
-  requireBuild('Restoration');
+  const restoredBundle = requireBuild('Restoration');
   const restored = runTests();
   evidence.restoredPassed = restored.report.numPassedTests;
   evidence.restored = restored.code === 0 && evidence.restoredPassed === evidence.baselinePassed
+    && restoredBundle.sha256 === evidence.baselineBundle.sha256
     && Object.entries(originals).every(([file, text]) => digest(readFileSync(join(temporary, file), 'utf8')) === digest(text)
       && digest(readFileSync(join(root, file), 'utf8')) === digest(text));
   if (!evidence.restored) throw new Error('The restored tests or original source integrity check failed.');
+  evidence.restoredBundle = restoredBundle;
   evidence.allKilled = evidence.mutations.length === mutations.length;
   console.log(`All ${mutations.length} challenger and checker mutations were detected by executed tests; restored source passes ${evidence.restoredPassed} tests.`);
 } finally {

@@ -70,15 +70,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the OAEP control separates its expected rate from a finite batch score', async ({ page }) => {
-  const challenge = page.locator('#attack-challenge');
-  await expect(challenge).toContainText('The score is the fraction of correct answers in this batch.');
+  const challenge = page.locator('#challenge');
+  await expect(challenge).toContainText('The score is the fraction of correct answers in this run');
   await challenge.locator('#student-exercise').selectOption('rsa-oaep');
-  const note = challenge.getByText('Public worked attack and its prediction', { exact: true });
+  const note = challenge.getByText('Show solution: worked attack and its prediction', { exact: true });
   await note.press('Enter');
   await expect(note).toBeFocused();
   await expect(challenge.locator('#student-reference-values')).toBeVisible();
   await expect(challenge.locator('#student-reference-values')).toContainText('Expected success is approximately 1/2');
-  await expect(challenge.locator('#student-reference-values')).toContainText('Finite batches can finish above or below 1/2.');
+  await expect(challenge.locator('#student-reference-values')).toContainText('finite batches can finish above or below 1/2.');
   const scan = await new AxeBuilder({ page }).include('#student-reference')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
@@ -608,13 +608,15 @@ test('OAEP copy returns each complete ciphertext rather than its displayed prefi
 });
 
 test('RSA challenge outcome labels identify which message was encrypted', async ({ page }) => {
-  const panel = page.getByRole('region', { name: 'Student Attack Challenge' });
+  const panel = page.getByRole('region', { name: 'Challenge' });
   const construction = panel.getByLabel('Construction to investigate');
   const results = panel.getByRole('table', { name: /Completed games in this run/ });
+  await expect(panel.getByRole('heading', { name: 'Encrypt m0' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Encrypt m1' })).toBeVisible();
   for (const mode of ['rsa-textbook', 'rsa-oaep']) {
     await construction.selectOption(mode);
-    await expect(results.getByRole('rowheader', { name: 'Bit 0 · Encrypt m0' })).toBeVisible();
-    await expect(results.getByRole('rowheader', { name: 'Bit 1 · Encrypt m1' })).toBeVisible();
+    await expect(results.getByRole('rowheader', { name: 'Bit 0' })).toBeVisible();
+    await expect(results.getByRole('rowheader', { name: 'Bit 1' })).toBeVisible();
     await expect(results.getByText('Random strings', { exact: false })).toHaveCount(0);
   }
 });

@@ -1,5 +1,5 @@
 /**
- * IND-CPA challenge for the student Attack Challenge.
+ * IND-CPA game for the student Python Challenge.
  *
  * The program sees the public key, may encrypt messages of its choice (as
  * anyone holding the public key can), names two messages m0 and m1, and gets
@@ -24,23 +24,34 @@ export const ENCRYPT_LIMIT = 16;
 
 export interface RsaPlatform {
   randomBytes(length: number): Uint8Array;
+  textbookPublicKey?: PublicKey;
 }
 const webPlatform: RsaPlatform = { randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n)) };
 
 /** 1 to 3 printable ASCII characters: within m < n for every key this lab generates. */
 export function parseMessage(raw: unknown, name: string): string {
-  if (typeof raw !== 'string') throw new TypeError(`${name} must be a string.`);
-  if (!/^[\x20-\x7e]{1,3}$/.test(raw)) throw new RangeError(`${name} must be 1 to ${MAX_MESSAGE_CHARS} printable ASCII characters.`);
-  return raw;
+  if (!(raw instanceof Uint8Array)) throw new TypeError(`${name} must be bytes.`);
+  if (raw.length < 1 || raw.length > MAX_MESSAGE_CHARS || raw.some((byte) => byte < 0x20 || byte > 0x7e)) {
+    throw new RangeError(`${name} must be 1 to ${MAX_MESSAGE_CHARS} printable ASCII bytes.`);
+  }
+  return String.fromCharCode(...raw);
 }
 
 interface Keys { mode: RsaMode; pub?: PublicKey; oaep?: OaepKey; nBytes: number; publicKey: WireValue }
 
-async function makeKeys(mode: RsaMode): Promise<Keys> {
+async function makeKeys(mode: RsaMode, platform: RsaPlatform): Promise<Keys> {
   if (mode === 'textbook') {
-    const { pub } = randomKeypair(16);
+    const pub = platform.textbookPublicKey ?? randomKeypair(16).pub;
     const nBytes = Math.ceil(pub.n.toString(16).length / 2);
-    return { mode, pub, nBytes, publicKey: { n: pub.n.toString(16), e: pub.e.toString(16) } };
+    return {
+      mode,
+      pub,
+      nBytes,
+      publicKey: {
+        n: pub.n.toString(16).padStart(nBytes * 2, '0'),
+        e: pub.e.toString(16).padStart(nBytes * 2, '0'),
+      },
+    };
   }
   const oaep = await generateOaepKey();
   const jwk = await crypto.subtle.exportKey('jwk', oaep.publicKey);
@@ -60,7 +71,7 @@ export async function createRsaChallenge(mode: RsaMode, platform: RsaPlatform = 
   const raw = platform.randomBytes(1);
   if (!(raw instanceof Uint8Array) || raw.length !== 1) throw new Error('Random source returned an invalid byte string.');
   const bit = (raw[0] & 1) as 0 | 1;
-  const keys = await makeKeys(mode);
+  const keys = await makeKeys(mode, platform);
   const transcript: StudentQuery[] = [];
   let used = 0;
   let encryptions = 0;
@@ -95,9 +106,9 @@ export async function createRsaChallenge(mode: RsaMode, platform: RsaPlatform = 
   };
   return {
     oracles: Object.freeze({
-      publicKey: async (arg: unknown) => {
+      public_key: async (arg: unknown) => {
         checkOpen();
-        if (arg !== null) return fail(new TypeError('Call publicKey(null).'));
+        if (arg !== null) return fail(new TypeError('Call public_key(null).'));
         return keys.publicKey;
       },
       encrypt: async (arg: unknown) => {
@@ -117,10 +128,9 @@ export async function createRsaChallenge(mode: RsaMode, platform: RsaPlatform = 
         let m0: string;
         let m1: string;
         try {
-          if (typeof arg !== 'object' || arg === null || Array.isArray(arg)) throw new TypeError('challenge expects { m0, m1 }.');
-          const pair = arg as Record<string, unknown>;
-          m0 = parseMessage(pair.m0, 'm0');
-          m1 = parseMessage(pair.m1, 'm1');
+          if (!Array.isArray(arg) || arg.length !== 2) throw new TypeError('challenge expects [m0, m1].');
+          m0 = parseMessage(arg[0], 'm0');
+          m1 = parseMessage(arg[1], 'm1');
           if (m0 === m1) throw new RangeError('m0 and m1 must differ.');
           if (used >= 1) throw new RangeError('This game encrypts one challenge.');
           used += 1;

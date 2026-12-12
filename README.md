@@ -2,7 +2,18 @@
 
 ## What It Is
 
-Educational RSA is an interactive, browser-based walkthrough of the **RSA public-key cryptosystem** — key generation, encryption/decryption, and digital signatures — performed on real (deliberately small) numbers using native JavaScript `BigInt`. RSA solves the problem of communicating securely and authenticating messages without a pre-shared secret: anyone can encrypt to you or verify your signature with your public key `(n, e)`, while only you, holding the private exponent `d`, can decrypt or sign. Factoring the modulus is enough to recover the private key. An RSA break need not follow that route, and secure use also depends on encoding, key generation, protocols and implementation. The textbook (unpadded) math is shown transparently for teaching; the demo compares raw RSA with RSA-OAEP encryption and discusses RSA-PSS signatures. Production protocols specify the RSA scheme to use.
+Educational RSA is an interactive, browser-based walkthrough of the **RSA public-key cryptosystem** — key generation, encryption/decryption, and digital signatures — performed on real (deliberately small) numbers using native JavaScript `BigInt`. RSA solves the problem of communicating securely and authenticating messages without a pre-shared secret: anyone can encrypt to you or verify your signature with your public key `(n, e)`, while only you, holding the private exponent `d`, can decrypt or sign. Factoring the modulus is enough to recover the private key. An RSA break need not follow that route, and secure use also depends on encoding, key generation, protocols and implementation. The textbook (unpadded) math is shown transparently for teaching; the demo compares raw RSA with RSA-OAEP encryption and discusses RSA-PSS signatures. The final Challenge lets students write a Python distinguisher and measure the deterministic equality leak against the OAEP control. Production protocols specify the RSA scheme to use.
+
+## Exhibits
+
+1. **Quick RSA overview** distinguishes the public and private operations.
+2. **Key generation** derives `n`, `φ(n)`, `e`, and `d` from small classroom primes.
+3. **Encrypt and decrypt** traces the public and private modular exponentiations.
+4. **Round-trip picture** keeps the message, key, and modular clock synchronized.
+5. **Sign and verify** demonstrates the arithmetic and the toy-digest boundary.
+6. **What breaks at scale** measures small-key factoring and labels the 2048-bit estimate as a heuristic model.
+7. **Why real RSA adds padding** contrasts textbook determinism and malleability with WebCrypto RSA-OAEP.
+8. **Challenge** runs a student-written Python distinguisher against both encryption constructions and reports success, signed advantage, and a Wilson interval from that run.
 
 ## When to Use It
 
@@ -49,7 +60,7 @@ npm install
 npm run dev
 ```
 
-No environment variables are required. Run the crypto unit tests with `npm test` (Miller-Rabin, modexp, factoring, key recovery, and the `n=3233`/`d=2753` KAT with sign/verify tamper checks). Run the accessibility gate with `npm run test:a11y`.
+No environment variables are required. Run the crypto unit tests with `npm test` (Miller-Rabin, modexp, factoring, key recovery, the Challenge contract, Further reading data, and the `n=3233`/`d=2753` KAT with sign/verify tamper checks). Run the native kit tests with `npm run test:python` and the accessibility gate with `npm run test:a11y`.
 
 ## Related Demos
 
@@ -64,14 +75,29 @@ No environment variables are required. Run the crypto unit tests with `npm test`
 
 *"Whether you eat or drink, or whatever you do, do all to the glory of God." — 1 Corinthians 10:31*
 
-## Attack Challenge
+## Challenge
 
-Students write their own attack on RSA encryption in JavaScript, in the shared
-Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
-commit). The program names two messages and gets the encryption of one of them.
+Students write their own attack on RSA encryption in Python in the shared
+Crypto Lab Challenge panel (`crypto-lab-hidden-bit`, pinned at an immutable
+reviewed commit). Python starts only on the first Run and executes in a
+dedicated worker with an external deadline. The program names two short byte
+strings and gets the encryption of one of them under a fresh key.
 
 - **Textbook RSA:** encrypting m0 itself and comparing wins every game.
-- **RSA-OAEP control (2048-bit, WebCrypto):** the same program has an expected success rate close to 1/2. A finite batch can finish above or below that rate.
+- **RSA-OAEP control (2048-bit, WebCrypto):** the same program has expected success approximately 1/2. A finite batch can finish above or below that rate; the experiment is not a proof of OAEP security.
 
-The game, the predictions and the checker's 11 tested mutations are in
+The downloadable Python kit mirrors the oracle and shares deterministic
+textbook fixtures with the browser. The full game contract, independent
+predictions, and per-condition mutation requirements are in
 [docs/attack-challenge.md](docs/attack-challenge.md).
+
+## Further reading
+
+These are the five capped primary sources used to check the exhibits and
+Challenge. The live page and Challenge notes render from the pinned data module.
+
+- **RSA construction.** R. L. Rivest, A. Shamir and L. Adleman, “A Method for Obtaining Digital Signatures and Public-Key Cryptosystems,” Massachusetts Institute of Technology, 1978; [doi:10.21236/ada606588](https://doi.org/10.21236/ada606588). Library ID CL10132.
+- **Factoring scale.** Shi Bai, Emmanuel Thomé and Paul Zimmermann, “Factorisation of RSA-704 with CADO-NFS,” IACR Cryptology ePrint Archive, Report 2012/369, 2012; [official IACR ePrint publication](https://eprint.iacr.org/2012/369) (no DOI). Library ID CL9728.
+- **Textbook RSA deployment failure.** Jeffrey Knockel, Thomas Ristenpart and Jedidiah Crandall, “When Textbook RSA is Used to Protect the Privacy of Hundreds of Millions of Users,” arXiv, 2018; [doi:10.48550/arxiv.1802.03367](https://doi.org/10.48550/arxiv.1802.03367). Library ID ARX-1802.03367v1.
+- **RSA and OAEP specification.** B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016; [doi:10.17487/rfc8017](https://doi.org/10.17487/rfc8017). Library ID CL18904.
+- **Physical leakage boundary.** Pierre-Alain Fouque, Sébastien Kunz-Jacques, Gwenaëlle Martinet, Frédéric Muller and Frédéric Valette, “Power Attack on Small RSA Public Exponent,” Lecture Notes in Computer Science, 2006, pp. 339–353; [doi:10.1007/11894063_27](https://doi.org/10.1007/11894063_27). Library ID CL13824.

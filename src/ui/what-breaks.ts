@@ -76,7 +76,7 @@ export function whatBreaksPanel(): HTMLElement {
       ]),
       el('p', { class: 'fine' }, [
         'In a real computation in 2012, the ',
-        el('a', { href: 'https://scispace.com/pdf/factorisation-of-rsa-704-with-cado-nfs-rrkbsixjk5.pdf#page=2' }, ['RSA-704 team']),
+        el('a', { href: 'https://eprint.iacr.org/2012/369' }, ['RSA-704 team']),
         ' estimated about 500 CPU-years for sieving alone. That is aggregate processor time for one stage of a specific computation and does not calibrate the 2048-bit model.',
       ]),
     );

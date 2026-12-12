@@ -5,3 +5,5 @@ dist/
 playwright-report/
 test-results/
 chat.md
+__pycache__/
+*.py[cod]

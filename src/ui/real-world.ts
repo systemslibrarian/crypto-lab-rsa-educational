@@ -107,7 +107,7 @@ export function realWorldPanel(): HTMLElement {
     malleHost,
     el('p', { class: 'fine' }, [
       'In a historical ',
-      el('a', { href: 'https://arxiv.org/abs/1802.03367' }, ['QQ Browser case study']),
+      el('a', { href: 'https://doi.org/10.48550/arxiv.1802.03367' }, ['QQ Browser case study']),
       ', researchers recovered a session key because the browser used textbook RSA and the server exposed information about the decrypted result. They did not have to factor the 1024-bit modulus.',
     ]),
     el('p', { class: 'fine' }, [

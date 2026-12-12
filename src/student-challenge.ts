@@ -1,85 +1,143 @@
-import { mountStudentWorkspace, type StudentExercise } from 'crypto-lab-hidden-bit/experiments';
-import 'crypto-lab-hidden-bit/experiments/style.css';
+import {
+  mountStudentWorkspace,
+  type StudentExercise,
+} from 'crypto-lab-hidden-bit/experiments';
 import { createRsaChallenge, type RsaMode } from './rsa/ind-challenge';
+import { withReading } from './reading';
 
-/** Encrypt m0 yourself and compare: wins whenever encryption is deterministic. */
-export const REENCRYPT_ATTACK = `async function attack(oracle) {
-  const { ciphertext } = await oracle.challenge({ m0: 'YES', m1: 'NO' });
-  const mine = await oracle.encrypt('YES');
-  return ciphertext === mine ? 0 : 1;
+/** Encrypt m0 yourself and compare: exact against deterministic textbook RSA. */
+export const PYTHON_REENCRYPT_ATTACK = `def adversary(oracle) -> int:
+    pair = (b"YES", b"NO")
+    challenge = oracle.challenge(pair)
+    mine = oracle.encrypt(pair[0])
+    return 0 if challenge["ciphertext"] == mine else 1
+`;
+
+export const PYTHON_STARTER = `def adversary(oracle) -> int:
+    # public_key(None) describes the fresh key for this trial.
+    key = oracle.public_key(None)
+    challenge = oracle.challenge((b"YES", b"NO"))
+    # TODO: use key, encrypt(message), and challenge to distinguish m0 from m1.
+    _ = (key, challenge)
+    return 0
+`;
+
+const javascriptShape = `async function attack(oracle) {
+  const challenge = await oracle.challenge([[89, 69, 83], [78, 79]]);
+  void challenge;
+  return 0;
 }`;
 
-const starter = `async function attack(oracle) {
-  // await oracle.publicKey(null) → the public key (hex fields).
-  // await oracle.encrypt(text) → ciphertext hex, as anyone with the public key can compute; at most 16.
-  // await oracle.challenge({ m0, m1 }) → { ciphertext } of one of them, once.
-  // Messages: 1 to 3 printable ASCII characters. Return 0 for m0, 1 for m1.
-  const { ciphertext } = await oracle.challenge({ m0: 'YES', m1: 'NO' });
-  return 0;   // replace with your own test
-}`;
+const pythonApiHint =
+  'def adversary(oracle) -> int returns exactly 0 for m0 or 1 for m1. public_key(None) returns the declared public key. encrypt(message: bytes) returns fixed-width ciphertext hex and allows at most 16 calls. challenge((m0: bytes, m1: bytes)) returns {"ciphertext": str} once. Messages must be distinct printable ASCII byte strings of length 1–3.';
 
-const apiHint = 'async function attack(oracle) → 0 or 1. await oracle.publicKey(null); await oracle.encrypt(text) → hex (up to 16); await oracle.challenge({ m0, m1 }) → { ciphertext }, once.';
-
-function exercise(id: string, mode: RsaMode, label: string, description: string, worked: StudentExercise<0 | 1>['worked']): StudentExercise<0 | 1> {
+function exercise(
+  id: string,
+  mode: RsaMode,
+  label: string,
+  description: string,
+  prediction: string,
+  explanation: string,
+): StudentExercise<0 | 1> {
   return {
-    id, label, description, apiHint, starter, worked,
-    inputHint: 'Each game: a fresh key pair. You may encrypt anything yourself, because the key is public; then you name two messages and get the encryption of one of them.',
-    metric: { kind: 'distinguishing' },
+    id,
+    label,
+    description,
+    inputHint:
+      'Each trial draws a fresh key and fair challenge bit. You may make at most sixteen public-key encryptions, then submit one pair of distinct printable ASCII byte strings from one to three bytes. The checker accepts exactly integer 0 or 1.',
+    apiHint:
+      'async function attack(oracle) returns 0 or 1. public_key(null) describes the public key; encrypt(bytes) returns ciphertext hex; challenge([m0, m1]) returns { ciphertext } once.',
+    metric: {
+      kind: 'distinguishing',
+      explanation:
+        'Success is the fraction of correct message guesses; signed advantage is twice that rate minus one. The interval is Wilson’s success interval transformed to the advantage scale.',
+    },
+    card: withReading('challenge', {
+      construction: label,
+      game: 'Choose two distinct short messages, receive the encryption of one selected by a fresh fair bit, and return which message was encrypted.',
+      budget:
+        'One challenge pair and at most sixteen public encryptions. Malformed or repeated calls fail the trial closed.',
+      predict: prediction,
+    }),
+    starter: javascriptShape,
+    python: { starter: PYTHON_STARTER, apiHint: pythonApiHint },
+    worked: {
+      source: javascriptShape,
+      pythonSource: PYTHON_REENCRYPT_ATTACK,
+      title: 'Encrypt the first candidate yourself and compare',
+      prediction,
+      explanation,
+    },
     createGame: () => createRsaChallenge(mode),
   };
 }
 
 export const rsaExercises: readonly StudentExercise<0 | 1>[] = [
-  exercise('rsa-textbook', 'textbook', 'Textbook RSA: c = m^e mod n',
-    'The encryption from the panels above, on a fresh small key each game, with no padding.',
-    {
-      source: REENCRYPT_ATTACK,
-      title: 'Encrypt m0 yourself and compare',
-      prediction: 'Success 1. Textbook RSA is deterministic: the same message under the same key always gives the same ciphertext, so encrypting "YES" yourself reproduces the challenge exactly when m0 was chosen.',
-      explanation: 'No key size fixes this: the attack never factors n. Any deterministic public-key encryption loses this game, because the attacker can run the encryption too.',
-    }),
-  exercise('rsa-oaep', 'oaep', 'Control: RSA-OAEP (SHA-256), 2048-bit key',
-    'Real RSA-OAEP from WebCrypto, on a fresh 2048-bit key each game. Every encryption draws a fresh random seed.',
-    {
-      source: REENCRYPT_ATTACK,
-      title: 'The same program against OAEP',
-      prediction: 'Expected success is approximately 1/2 for this control. Fresh random seeds make a ciphertext match extremely unlikely. Finite batches can finish above or below 1/2.',
-      explanation: 'Randomized padding is what makes a public-key scheme able to win this game at all. RSA-OAEP is proved IND-CCA2 secure in the random-oracle model, assuming RSA is hard to invert. That is a theorem about every efficient program, which no batch can show.',
-    }),
+  exercise(
+    'rsa-textbook',
+    'textbook',
+    'Textbook RSA: c = m^e mod n',
+    'The deterministic public-key operation shown in the lesson, on a fresh small classroom key each trial.',
+    'Success exactly 1, signed advantage 1. Re-encrypting m0 reproduces the challenge exactly only when m0 was selected.',
+    'This attack never factors the modulus. Deterministic public-key encryption reveals which known candidate was encrypted because anyone can run the public operation.',
+  ),
+  exercise(
+    'rsa-oaep',
+    'oaep',
+    'Control: RSA-OAEP (SHA-256), 2048-bit key',
+    'WebCrypto RSA-OAEP on a fresh key each trial, with a fresh random seed for every encryption.',
+    'Expected success is approximately 1/2 for this named program; finite batches can finish above or below 1/2. A ciphertext collision is possible but extraordinarily unlikely.',
+    'Randomization defeats this equality test in the declared experiment. The batch does not prove an IND-CCA theorem or establish the security of a deployment.',
+  ),
 ];
 
 export function rsaChallengePanel(): HTMLElement {
   const panel = document.createElement('section');
-  panel.id = 'attack-challenge';
-  panel.setAttribute('aria-label', 'Student Attack Challenge');
-  queueMicrotask(() => {
-    mountStudentWorkspace(panel, {
-      exercises: rsaExercises,
-      heading: 'Attack Challenge: which message was encrypted?',
-      kicker: 'WRITE, PREDICT, TEST',
-      intro: 'Write your own attack on RSA encryption in JavaScript. You choose two messages; the challenger encrypts one of them. Predict how often your program names the right one, then see what padding changes.',
-      rules: 'Each game makes a fresh key and flips a fair coin. Your program returns 0 or 1. The score is the fraction of correct answers in this batch. Independent guesses average 1/2 over repeated games, and individual batches vary. A malformed request, a 17th encryption, an exception or a timeout aborts the batch. OAEP games generate a 2048-bit key each, so batches take a few seconds.',
-      classroom: {
-        title: 'A classroom experiment',
-        steps: [
-          'Encrypt the same message twice in the panel above and note that the ciphertext repeats.',
-          'Write the re-encrypt program and predict its success against textbook RSA.',
-          'Run it on RSA-OAEP. Explain the result in terms of what each encryption draws at random.',
-          'Explain why a 4096-bit textbook key would score exactly the same as this small one.',
-        ],
-        handIn: 'Submit your program, predictions, exported JSON, batch history and Wilson intervals, and a paragraph on why deterministic public-key encryption cannot hide which of two known messages was sent.',
-        link: { href: 'https://github.com/systemslibrarian/crypto-lab-rsa-educational/blob/main/docs/attack-challenge.md', label: 'Instructor and student worksheet' },
+  panel.id = 'challenge';
+  panel.className = 'panel';
+  panel.setAttribute('aria-label', 'Challenge');
+  mountStudentWorkspace(panel, {
+    exercises: rsaExercises,
+    kind: 'Distinguish',
+    level: 'Intermediate',
+    heading: 'Challenge',
+    kicker: 'STUDENT-WRITTEN PYTHON',
+    goal: 'Write a Python distinguisher that tells which chosen message was encrypted, then measure what randomized encoding changes.',
+    intro:
+      'Choose two short messages and ask the challenger to encrypt one of them under a fresh key. Your program receives the public key and may perform its own public encryptions before naming the selected message. Comparing deterministic textbook RSA with randomized OAEP makes the equality leak directly measurable.',
+    rules:
+      'Each trial samples a fresh key and fair bit. The score is the fraction of correct answers in this run; independent guesses average one half over repeated trials, while finite batches vary. Invalid input, a repeated challenge, a seventeenth encryption, an exception or a timeout fails closed. OAEP key generation makes its batches slower.',
+    worlds: [
+      { label: 'b = 0', title: 'Encrypt m0', description: 'The challenge encrypts the first submitted message.' },
+      { label: 'b = 1', title: 'Encrypt m1', description: 'The challenge encrypts the second submitted message.' },
+    ],
+    runtimeHint:
+      'Every trial gets a fresh Python namespace, RSA key and challenge bit. Python runs in a dedicated worker with an external deadline; a timeout terminates that worker and a later Run starts clean.',
+    traceHint:
+      'The transcript records public oracle calls and reveals the chosen message only after scoring. It never exports private keys, challenge randomness or hidden state.',
+    languages: ['python'],
+    classroom: {
+      title: 'A classroom experiment',
+      steps: [
+        'Predict the textbook score before running code.',
+        'Re-encrypt the first candidate and compare the full fixed-width ciphertext.',
+        'Run the same program against OAEP and explain why equality stops identifying the selected message.',
+        'Explain why increasing the textbook modulus size does not repair determinism.',
+      ],
+      handIn:
+        'Submit your Python program, predictions, batch history and Wilson intervals, plus a paragraph explaining why deterministic public-key encryption cannot hide which known message was sent.',
+      link: {
+        href: 'https://github.com/systemslibrarian/crypto-lab-rsa-educational/blob/main/docs/attack-challenge.md',
+        label: 'Instructor and student worksheet',
       },
-      defaultTrials: 20,
-      maxTrials: 200,
-      exportFilename: 'rsa-educational-ind-cpa-experiment.json',
-    });
-    // The shared workspace defaults to a real-or-random game. In RSA's
-    // challenge, the bit selects one of two messages in either construction.
-    for (const bit of [0, 1]) {
-      const label = panel.querySelector(`#student-bit${bit}-guess0`)?.closest('tr')?.querySelector('th[scope="row"]');
-      if (label) label.textContent = `Bit ${bit} · Encrypt m${bit}`;
-    }
+    },
+    defaultTrials: 20,
+    maxTrials: 200,
+    pythonKit: {
+      href: 'rsa-educational-python-kit.zip',
+      label: 'Download the Python kit',
+    },
+    exportFilename: 'rsa-educational-ind-cpa-experiment.json',
   });
   return panel;
 }
