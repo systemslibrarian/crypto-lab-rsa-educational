@@ -42,6 +42,12 @@ export function signVerifyPanel(): HTMLElement {
   return el('section', { class: 'panel', id: 'sign' }, [
     el('h2', {}, ['4 · Sign & verify']),
     el('p', { class: 'lede' }, ['Sign with the private key and check the result with the public key. Turn on “tamper” to compare the signed digest with the digest of altered text. The check fails if the digests differ. This small toy digest can collide.']),
+    el('p', { class: 'fine' }, [
+      'A production RSA signature authenticates a message without hiding it. ',
+      el('a', { href: 'https://www.rfc-editor.org/rfc/rfc8017.html#section-8.1' }, ['RSASSA-PSS']),
+      ' hashes and encodes the message before applying the private-key operation; verification checks that encoding against the supplied message. ',
+      'It is a separate scheme from RSA-OAEP encryption, even though both use RSA exponentiation.',
+    ]),
     el('div', { class: 'controls' }, [
       el('div', { class: 'field grow' }, [el('label', { for: 'sv-msg' }, ['Message to sign']), msg]),
       el('label', { class: 'check', for: 'sv-tamper' }, [tamper, ' Tamper with the message after signing']),

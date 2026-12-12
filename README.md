@@ -19,9 +19,9 @@ Educational RSA is an interactive, browser-based walkthrough of the **RSA public
 
 - **Establishing keys / encrypting a symmetric key over an untrusted channel** — RSA-OAEP lets a sender encrypt a short secret to a recipient's public key with no prior shared secret.
 - **Digital signatures and code/document signing** — RSA-PSS verification checks a signature against the message and public key. Establishing who controls that key requires an authenticated binding.
-- **Interoperability with existing PKI** — RSA is ubiquitous in TLS certificates, S/MIME, and legacy systems, so it is the right choice when you must fit established standards.
-- **Teaching public-key cryptography** — RSA's arithmetic is simple enough to compute by hand on small numbers, making the easy-to-multiply / hard-to-factor "trapdoor" idea concrete.
-- **When NOT to use it:** do not use **textbook (unpadded) RSA** for anything real — it is deterministic and malleable. Select a vetted protocol for the job. Ed25519 provides signatures, while X25519 supplies Diffie–Hellman key agreement inside a protocol. Public-key encryption needs an encryption scheme, such as HPKE with an X25519-based KEM.
+- **Interoperability with existing PKI** — RSA support may be required for interoperability with existing TLS certificates, S/MIME, or other established systems. Follow the applicable protocol and post-quantum migration requirements.
+- **Teaching public-key cryptography** — RSA’s arithmetic is simple enough to compute by hand on small numbers, making key generation, factor recovery, and the modular-exponentiation trapdoor concrete.
+- **When NOT to use it:** do not use **textbook (unpadded) RSA** for anything real — it is deterministic and malleable. Select a vetted protocol for the job and its migration plan. Ed25519 provides signatures, while X25519 supplies Diffie–Hellman key agreement inside a protocol. Public-key encryption needs an encryption scheme, such as HPKE with an X25519-based KEM. These classical schemes, like RSA, are vulnerable to a sufficiently capable quantum computer. [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) describes the transition to post-quantum key establishment and signatures. Never invent your own padding.
 
 ## Live Demo
 
@@ -61,6 +61,12 @@ npm run dev
 ```
 
 No environment variables are required. Run the crypto unit tests with `npm test` (Miller-Rabin, modexp, factoring, key recovery, the Challenge contract, Further reading data, and the `n=3233`/`d=2753` KAT with sign/verify tamper checks). Run the native kit tests with `npm run test:python` and the accessibility gate with `npm run test:a11y`.
+
+## Explanation sources reviewed 12 December 2026
+
+The opening lesson distinguishes modulus length from classical security strength, RSA-OAEP key transport from bulk authenticated encryption, and RSA-PSS signatures from encryption. The signing panel explains that signatures authenticate a message without concealing it. Sources: [NIST SP 800-57 Part 1 Rev. 5, Table 2](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf), [RFC 8017 §§7.1 and 8.1](https://www.rfc-editor.org/rfc/rfc8017.html), and [TLS 1.3, RFC 9846 §2](https://www.rfc-editor.org/rfc/rfc9846.html#section-2). TLS 1.3 permits RSA authentication but excludes RSA key transport and also supports PSK-based handshakes.
+
+[CEO Economy, “RSA explained” (10 December 2026)](https://ceoeconomy.com/article/rsa-encryption-explained-how-it-works-quantum-ai-threat) is linked as secondary background. The primary specifications govern the technical wording; the article's signature and TLS simplifications are not adopted. The capped Challenge bibliography remains separate.
 
 ## Related Demos
 
