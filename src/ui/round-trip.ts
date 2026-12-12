@@ -1,61 +1,48 @@
 // Section 3.5 — The round trip drawn as one picture, plus a mod-n "clock" that
-// shows WHY raising to d undoes raising to e. Everything here is computed live
-// from the shared key with the same modexp the rest of the demo uses — no faked
-// numbers. The visualization only *renders* real arithmetic.
+// shows WHY raising to d undoes raising to e. The diagram renders the current
+// result from Encrypt & decrypt, including its active key and message.
 
-import { encodeMessage } from '../rsa/textbook';
-import { gcd, modexp } from '../rsa/bigint-math';
+import { gcd } from '../rsa/bigint-math';
 import { el, clear } from './dom';
-import { onKey } from './store';
 import type { Keypair } from '../rsa/types';
 
-export function roundTripPanel(): HTMLElement {
+export interface RoundTripResult {
+  key: Keypair;
+  text: string;
+  m: bigint;
+  ciphertext: bigint;
+  recovered: bigint;
+  recoveredText: string;
+}
+
+export function roundTripPanel(): { element: HTMLElement; show: (result: RoundTripResult | null) => void } {
   const flowHost = el('div', { class: 'flow-host' });
   const clockHost = el('div', { class: 'clock-host' });
   const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
 
-  let current: Keypair | null = null;
-
-  function rebuild(): void {
-    if (!current) return;
-    const k = current;
-    // Pick a message that fits under n. 'Hi' when it fits, else a single char,
-    // else the largest single-byte value that fits so the picture always renders.
-    let text = k.pub.n > 0x4869n ? 'Hi' : k.pub.n > 0x48n ? 'H' : '';
-    let m: bigint;
-    try {
-      m = encodeMessage(text, k.pub.n);
-    } catch {
-      m = k.pub.n > 3n ? 2n : 1n;
-      text = '';
-    }
-    const c = modexp(m, k.pub.e, k.pub.n);
-    const back = modexp(c, k.priv.d, k.priv.n);
-
+  function show(result: RoundTripResult | null): void {
     clear(flowHost);
-    flowHost.append(renderFlow(k, text, m, c, back));
-
     clear(clockHost);
-    clockHost.append(renderClock(k, m, c, back));
+    if (!result) {
+      status.textContent = 'The current message has no round-trip result. Enter a supported message in Encrypt & decrypt.';
+      return;
+    }
+    status.textContent = '';
+    flowHost.append(renderFlow(result));
+    clockHost.append(renderClock(result.key, result.m, result.ciphertext, result.recovered));
   }
 
-  onKey((k) => {
-    current = k;
-    status.replaceChildren();
-    status.className = 'status';
-    rebuild();
-  });
-
-  return el('section', { class: 'panel', id: 'roundtrip' }, [
+  const element = el('section', { class: 'panel', id: 'roundtrip' }, [
     el('h2', {}, ['3½ · The round trip, in one picture']),
     el('p', { class: 'lede' }, [
-      'The two keys are not two separate facts — they are two halves of one journey. ',
+      'This picture follows the message and key used in Encrypt & decrypt. ',
       'Encrypt with the ',
       el('strong', {}, ['public']),
       ' key, decrypt with the ',
       el('strong', {}, ['private']),
       ' key, and the message you started with comes back.',
     ]),
+    status,
     flowHost,
     el('h3', { class: 'rt-subhead' }, ['Why does raising to d undo raising to e?']),
     el('p', { class: 'lede' }, [
@@ -64,14 +51,15 @@ export function roundTripPanel(): HTMLElement {
       'The exponent identity below shows why the two operations undo each other.',
     ]),
     clockHost,
-    status,
   ]);
+  return { element, show };
 }
 
 /** Horizontal flow: 'Hi' → m → [^e mod n · public] → c → [^d mod n · private] → m → 'Hi'. */
-function renderFlow(k: Keypair, text: string, m: bigint, c: bigint, back: bigint): HTMLElement {
-  const label = text ? `"${text}"` : '(number)';
-  const backLabel = back === m ? (text ? `"${text}"` : String(back)) : '✗ mismatch';
+function renderFlow({ key: k, text, m, ciphertext: c, recovered: back, recoveredText }: RoundTripResult): HTMLElement {
+  const label = JSON.stringify(text);
+  const matches = back === m && recoveredText === text;
+  const backLabel = matches ? JSON.stringify(recoveredText) : '✗ mismatch';
 
   const node = (top: string, main: string, kind = ''): HTMLElement =>
     el('div', { class: `flow-node ${kind}`.trim() }, [
@@ -91,16 +79,17 @@ function renderFlow(k: Keypair, text: string, m: bigint, c: bigint, back: bigint
 
   return el('div', { class: 'flow', role: 'img', 'aria-label':
     `Round trip: message ${label} becomes integer m = ${m}, is encrypted with the public key to ciphertext c = ${c}, ` +
-    `then decrypted with the private key back to m = ${back}, recovering ${label}.` }, [
+    `then decrypted with the private key to m = ${back}. ` +
+    (matches ? `Recovered ${backLabel}.` : 'The recovered message differs.') }, [
     node('text', label),
     el('div', { class: 'flow-arrow', 'aria-hidden': 'true' }, ['→']),
     node('encode', `m = ${m}`),
     op(`c = m^${k.pub.e} mod ${k.pub.n}`, `🔓 public (n, e)`, 'pub'),
     node('ciphertext', `c = ${c}`, 'cipher'),
     op(`m = c^${k.priv.d} mod ${k.priv.n}`, `🔑 private (d, n)`, 'priv'),
-    node('recovered', `m = ${back}`, back === m ? 'ok' : 'bad'),
+    node('recovered', `m = ${back}`, matches ? 'ok' : 'bad'),
     el('div', { class: 'flow-arrow', 'aria-hidden': 'true' }, ['→']),
-    node('decode', backLabel, back === m ? 'ok' : 'bad'),
+    node('decode', backLabel, matches ? 'ok' : 'bad'),
   ]);
 }
 

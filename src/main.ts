@@ -12,12 +12,13 @@ import { rsaChallengePanel } from './student-challenge';
 const app = document.getElementById('app');
 if (!app) throw new Error('#app mount point missing');
 
+const roundTrip = roundTripPanel();
 app.append(
   introHeader(),
   overviewPanel(),
   keygenPanel(),
-  encryptDecryptPanel(),
-  roundTripPanel(),
+  encryptDecryptPanel(roundTrip.show),
+  roundTrip.element,
   signVerifyPanel(),
   whatBreaksPanel(),
   rsaChallengePanel(),

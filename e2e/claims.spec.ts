@@ -348,6 +348,21 @@ test('the round-trip picture shows real values that close the loop', async ({ pa
   await expect(page.locator('#roundtrip .flow-node').nth(3)).toHaveClass(/ok/);
   await expect(page.locator('#roundtrip .flow-node').nth(4)).toHaveClass(/ok/);
   await expect(nodes.nth(4)).toHaveText('"Hi"');
+
+  const message = page.locator('#ed-msg');
+  const diagram = page.locator('#roundtrip');
+  for (const invalid of ['é', 'Hii']) {
+    await message.fill(invalid);
+    await expect(diagram.getByRole('status')).toContainText('The current message has no round-trip result');
+    await expect(diagram.locator('.flow, .clock-svg, #rt-replay')).toHaveCount(0);
+    await message.fill('A');
+    await expect(message).toBeFocused();
+    await expect(diagram.getByRole('status')).toBeEmpty();
+    await expect(nodes.nth(1)).toHaveText('m = 65');
+    await expect(nodes.nth(2)).toHaveText(`c = ${modexp(65n, k.e, k.n)}`);
+    await expect(nodes.nth(4)).toHaveText('"A"');
+    await expect(diagram.locator('.clock-svg')).toHaveAccessibleName(/message m = 65/);
+  }
 });
 
 test('the mod-n clock identity e·d = k·φ + 1 is arithmetically true, not decorative', async ({ page }) => {
@@ -378,6 +393,7 @@ test('the clock explains a non-coprime RSA representative without applying Euler
   await page.locator('#kg-q').fill('31');
   await page.locator('#kg-e').selectOption('7');
   await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  await page.locator('#ed-msg').fill('H');
   const clock = page.locator('#roundtrip');
   await expect(clock).toContainText('gcd(72, 93) = 3');
   await expect(clock).toContainText('Euler’s theorem modulo n does not apply');
@@ -786,6 +802,7 @@ test('the clock labels an unchanged RSA mark and retires the animation', async (
   await q.fill('17');
   await e.selectOption('5');
   await generate.click();
+  await page.locator('#ed-msg').fill('H');
   await expect(clock.locator('.flow')).toContainText('c = 72');
   await expect(clock.locator('.clock-svg')).toHaveAccessibleName(/m and c both equal 72/);
   await expect(clock).toContainText('Encryption and decryption stay on the same mark');

@@ -6,8 +6,9 @@ import { PlaintextRangeError } from '../rsa/types';
 import { el, clear, codeBox, disclosure } from './dom';
 import { renderModexp } from './step-trace';
 import { onKey } from './store';
+import type { RoundTripResult } from './round-trip';
 
-export function encryptDecryptPanel(): HTMLElement {
+export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | null) => void): HTMLElement {
   const msg = el('input', { type: 'text', id: 'ed-msg', value: 'Hi', maxlength: '8', class: 'text' }) as HTMLInputElement;
   const out = el('div', { class: 'io-out' });
   const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
@@ -19,24 +20,28 @@ export function encryptDecryptPanel(): HTMLElement {
       clear(out);
       status.className = 'status';
       status.replaceChildren();
+      let result: RoundTripResult | null = null;
       try {
         const m = encodeMessage(msg.value, k.pub.n);
         const c = encrypt(m, k.pub);
         const back = decrypt(c.value, k.priv);
+        const recoveredText = decodeMessage(back.value);
         out.append(
           row('Message → integer m', m.toString()),
           explainEncoding(msg.value, m),
           row('Ciphertext c = m^e mod n', c.value.toString()),
-          row('Decrypted c^d mod n', `${back.value}  →  "${decodeMessage(back.value)}"`, back.value === m),
+          row('Decrypted c^d mod n', `${back.value}  →  "${recoveredText}"`, back.value === m),
           disclosure('Explore square-and-multiply', samHost(m, k.pub.e, k.pub.n), 'ed-math-toggle'),
         );
         status.className = 'status warn';
         status.replaceChildren(el('span', {}, ['⚠ Textbook RSA — no padding. Teaching only, never use raw RSA for real messages.']));
+        result = { key: k, text: msg.value, m, ciphertext: c.value, recovered: back.value, recoveredText };
       } catch (err) {
         status.className = 'status bad';
         const m = err instanceof PlaintextRangeError ? err.message : (err as Error).message;
         status.replaceChildren(el('span', {}, ['⚠ ' + m]));
       }
+      showRoundTrip(result);
     };
     render();
   });
