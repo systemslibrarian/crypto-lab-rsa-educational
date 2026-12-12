@@ -351,13 +351,14 @@ test('the round-trip picture shows real values that close the loop', async ({ pa
 
   const message = page.locator('#ed-msg');
   const diagram = page.locator('#roundtrip');
+  const notice = diagram.locator('[role="status"]');
   for (const invalid of ['é', 'Hii']) {
     await message.fill(invalid);
-    await expect(diagram.getByRole('status')).toContainText('The current message has no round-trip result');
+    await expect(notice).toContainText('The current message has no round-trip result');
     await expect(diagram.locator('.flow, .clock-svg, #rt-replay')).toHaveCount(0);
     await message.fill('A');
     await expect(message).toBeFocused();
-    await expect(diagram.getByRole('status')).toBeEmpty();
+    await expect(notice).toBeEmpty();
     await expect(nodes.nth(1)).toHaveText('m = 65');
     await expect(nodes.nth(2)).toHaveText(`c = ${modexp(65n, k.e, k.n)}`);
     await expect(nodes.nth(4)).toHaveText('"A"');
