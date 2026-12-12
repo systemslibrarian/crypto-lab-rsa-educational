@@ -1,0 +1,531 @@
+{
+  "recordedAt": "2026-12-12T05:07:56.119Z",
+  "baselinePassed": 12,
+  "baselineBuildPassed": true,
+  "baselineBundle": {
+    "sha256": "fec25c3c8952a60f540b08f9eb90ed3efe9ebe9ebf3762b47aa45a8d24be574f",
+    "entry": "assets/index-Ce6gIvUD.js",
+    "files": [
+      "assets/index-Ce6gIvUD.js",
+      "assets/index-D34qU2UE.css",
+      "assets/runtime-C977wT8N.js",
+      "index.html",
+      "pyodide/pyodide-lock.json",
+      "pyodide/pyodide.asm.mjs",
+      "pyodide/pyodide.asm.wasm",
+      "pyodide/pyodide.mjs",
+      "pyodide/python_stdlib.zip",
+      "rsa-educational-python-kit.zip"
+    ]
+  },
+  "validationCommand": "npm run build",
+  "sources": {
+    "src/rsa/ind-challenge.ts": "4e51c03ce68f9ff1ab96aef0a4897acddcdd9cbcdc893d6f626237802c4b5b95"
+  },
+  "testsSha256": {
+    "src/rsa/ind-challenge.test.ts": "29cc630c44e3dffd60bd76d32f0f36ea916773503a677754d4f0b3c3c6c2f555"
+  },
+  "runnerSha256": "e68053e32d4bcc94ac882b4655dfa546421a32baf9fe17937c52757e0a972d0c",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
+  },
+  "mutations": [
+    {
+      "name": "inverted scorer",
+      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "failureMessages": [
+        "AssertionError: expected false to be true // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:65:59\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger oaep: a fresh 2048-bit key; the challenge decrypts to m_b and repeated encryptions differ",
+        "worked program re-encryption wins every textbook game"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "7415fc403cebecb82134c2782bebeb732ff9fc52a69fd2c545bd8046a83218f9",
+        "entry": "assets/index-DxoXgtew.js",
+        "files": [
+          "assets/index-D34qU2UE.css",
+          "assets/index-DxoXgtew.js",
+          "assets/runtime-CSOvvP8s.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "3e8280e7bb71509dff1ef1c673cd860e01db6f3b7c534505cb57578da69fe1b5"
+      },
+      "killed": true
+    },
+    {
+      "name": "reversed worlds",
+      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "failureMessages": [
+        "AssertionError: expected 1875464034n to be 1369679258n // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:63:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ],
+      "otherFailures": [
+        "worked program re-encryption wins every textbook game"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "3c2e0fbab300c718e2d707b335eb0950c7c073ce195733626928993948307e71",
+        "entry": "assets/index-CRVBnzjW.js",
+        "files": [
+          "assets/index-CRVBnzjW.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-Dr99riao.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "63a583fbaa051fe717a623e05cc3948a8b457b04cc6334c58104afa6ca519695"
+      },
+      "killed": true
+    },
+    {
+      "name": "fixed coin",
+      "owner": "IND-CPA challenger textbook: the challenge is m_b^e mod n under the published key, for the bit drawn from one random byte",
+      "failureMessages": [
+        "AssertionError: expected 957773604n to be 457530521n // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:63:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/run.CjdgFZiW.js:2801:20"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger oaep: a fresh 2048-bit key; the challenge decrypts to m_b and repeated encryptions differ",
+        "worked program re-encryption answers 1 on every OAEP game, so it wins exactly when b = 1"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "b776f6cf9df09c57aece13049805c1cc332aa482c3c1d7feb3324be3e1013215",
+        "entry": "assets/index-CuphYeYu.js",
+        "files": [
+          "assets/index-CuphYeYu.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-NtM0XCnl.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "c5132b6b2a6a3f543f393a8bbc2a44684938d03cf7a81361888105db5adae359"
+      },
+      "killed": true
+    },
+    {
+      "name": "textbook ciphertext unpadded",
+      "owner": "IND-CPA challenger pads every textbook ciphertext to the width of the modulus",
+      "failureMessages": [
+        "AssertionError: expected 'ae6' to be '0ae6' // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:71:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "d472297fbf79a00b5ebf6d35f283a38d34358575a3c62e27dd06188b1f292ee9",
+        "entry": "assets/index-Clo-b_dL.js",
+        "files": [
+          "assets/index-Clo-b_dL.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-CE-_qYFZ.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "8c112af854bc354ba8146bae7cbd0dbb9a6332377a9aaae6e7c8a4b06dbddb59"
+      },
+      "killed": true
+    },
+    {
+      "name": "message byte type omitted",
+      "owner": "IND-CPA challenger accepts only 1 to 3 printable ASCII bytes",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:102:43\n    at f"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "452528f3c621cb7ad19051549fbb0843e5fa18f073aa60c1740e786decd75066",
+        "entry": "assets/index-BFJRTpCI.js",
+        "files": [
+          "assets/index-BFJRTpCI.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-DPbtbA7w.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "a24093d03c339fe35f60043c14279a0c189b8a61b5763c220d1c9936e9d86fd5"
+      },
+      "killed": true
+    },
+    {
+      "name": "message length bound loosened",
+      "owner": "IND-CPA challenger accepts only 1 to 3 printable ASCII bytes",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:112:44\n    at f"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "c477fa6cac2fc5f55c9b7be105341c10b584f32a1c8fcd247cc7a309885734ff",
+        "entry": "assets/index-BJxtZ5Jh.js",
+        "files": [
+          "assets/index-BJxtZ5Jh.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-B9jVqMpl.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "12d005315951359e0d15d2e2e77a089481150f7f2d52624795db0237b84cc652"
+      },
+      "killed": true
+    },
+    {
+      "name": "message lower printable bound loosened",
+      "owner": "IND-CPA challenger accepts only 1 to 3 printable ASCII bytes",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:112:44\n    at f"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "3bbad1b7899acbfc4c90f40275b70c2f71931bbfe502d4c6672915ed2845bd70",
+        "entry": "assets/index-CQdEclih.js",
+        "files": [
+          "assets/index-CQdEclih.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-_CtAueP8.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "3668a64b0114d8ede6327d65d25ae4d34d0f457695dd5cd4de562df49ed44245"
+      },
+      "killed": true
+    },
+    {
+      "name": "message upper printable bound loosened",
+      "owner": "IND-CPA challenger accepts only 1 to 3 printable ASCII bytes",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:112:44\n    at f"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "486871da38699262c7310936055ab63a14ff8188d4acef9c2e35753481b900a5",
+        "entry": "assets/index-C68DeIbB.js",
+        "files": [
+          "assets/index-C68DeIbB.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime--9pc0n5B.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "74d726b1b330fee36eee537ab6bd31f67385088bae1554f6519e1cae1e023680"
+      },
+      "killed": true
+    },
+    {
+      "name": "equal messages accepted",
+      "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ ciphertext: '6f09ce36' }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutatio"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger both worlds give identical representations and identical exact errors"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "217e78734c31fdde240b2cf016b6e3f467f753f3e39b67bc00e9165fc8ef77b1",
+        "entry": "assets/index-D50Is1Vt.js",
+        "files": [
+          "assets/index-D34qU2UE.css",
+          "assets/index-D50Is1Vt.js",
+          "assets/runtime-CSfjVTUt.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "ea7194655c6430b32703384f9311612b64f0dc8e968573591b9d8a50b01215b2"
+      },
+      "killed": true
+    },
+    {
+      "name": "second challenge permitted",
+      "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"{ ciphertext: '194f7d99' }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutatio"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "a49a32e4ece8193db4c1a5e4cc1385b09b4fb7da4816c3139fc8a49de7c6076c",
+        "entry": "assets/index-drni1xaa.js",
+        "files": [
+          "assets/index-D34qU2UE.css",
+          "assets/index-drni1xaa.js",
+          "assets/runtime-GFCtj5pD.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "069abc6512a53a077bf4c2d1f07b79fcdb37a077f7069d86b995fd93d54033f5"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "IND-CPA challenger refuses malformed challenges with exact messages, once only, and failures are fatal",
+      "failureMessages": [
+        "Error: promise resolved \"'1946df43'\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rs"
+      ],
+      "otherFailures": [
+        "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "0e74f74669cd6e72e57d2c888516bb88fbe30485fc91c3908845ea555a090b24",
+        "entry": "assets/index-sC70M73G.js",
+        "files": [
+          "assets/index-D34qU2UE.css",
+          "assets/index-sC70M73G.js",
+          "assets/runtime-CQEgT-6q.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "16261152ea96510517d93a918b16382ab36d55d388a3cc08bfda688e0f61649d"
+      },
+      "killed": true
+    },
+    {
+      "name": "17th encryption permitted",
+      "owner": "IND-CPA challenger allows at most 16 encrypt calls",
+      "failureMessages": [
+        "Error: promise resolved \"'30e0c7ab'\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rs"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "c0259e4669eec8eb227f4e47c52374e508d694d3487cc93b63ab739a4e0c2401",
+        "entry": "assets/index-CCJgFn1r.js",
+        "files": [
+          "assets/index-CCJgFn1r.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-CYCd8iDI.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "b5863c910e0e5ee86d901a2b0f2578b4e0c3582527284b12e0a14173855185c7"
+      },
+      "killed": true
+    },
+    {
+      "name": "scored with a query outstanding",
+      "owner": "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:145:34\n    at a"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "f847c308b6b405b023b141c90aaf43e320915488abc3aa4a44067c596ac2b00b",
+        "entry": "assets/index-C3fqT6Z-.js",
+        "files": [
+          "assets/index-C3fqT6Z-.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-DDz96k2q.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "13570c32fc8dbc2af03930226cd00c2a83e834cc35cd2928370194bb40dd55b4"
+      },
+      "killed": true
+    },
+    {
+      "name": "game stays open after finish",
+      "owner": "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
+      "failureMessages": [
+        "Error: promise resolved \"'0d7d7ca4'\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2178:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rs"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "4d1b5081b7c6464af8d92411785b29b9d9531ea5511ede0e0a489b9b9a0be075",
+        "entry": "assets/index-CqIXlB2l.js",
+        "files": [
+          "assets/index-CqIXlB2l.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-CM7cH1ge.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "cfb077bc580a122cf36e349371a4775d86992cc484e5bf1c0cc63d332c16e4a2"
+      },
+      "killed": true
+    },
+    {
+      "name": "invalid answer coerced",
+      "owner": "IND-CPA challenger rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:2001:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/vitest/dist/chunks/index.CZzC1gGg.js:1656:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-rsa-educational/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/rsa-educational-challenge-mutations-E51zH0/src/rsa/ind-challenge.test.ts:152:46\n    at a"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "bundle": {
+        "sha256": "764dfb78904c413ddda943d766c11d989dc97602a49f0aba8ab438ae56e89fe4",
+        "entry": "assets/index-BWNkLK_5.js",
+        "files": [
+          "assets/index-BWNkLK_5.js",
+          "assets/index-D34qU2UE.css",
+          "assets/runtime-DN0P7JUJ.js",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip",
+          "rsa-educational-python-kit.zip"
+        ]
+      },
+      "bundleChanged": true,
+      "mutatedSha256": {
+        "src/rsa/ind-challenge.ts": "956862c3e95d3e7e356c93c067c544e3ed68054b77f6323df53117642e8f68d1"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 12,
+  "restored": true,
+  "allKilled": true,
+  "restoredBundle": {
+    "sha256": "fec25c3c8952a60f540b08f9eb90ed3efe9ebe9ebf3762b47aa45a8d24be574f",
+    "entry": "assets/index-Ce6gIvUD.js",
+    "files": [
+      "assets/index-Ce6gIvUD.js",
+      "assets/index-D34qU2UE.css",
+      "assets/runtime-C977wT8N.js",
+      "index.html",
+      "pyodide/pyodide-lock.json",
+      "pyodide/pyodide.asm.mjs",
+      "pyodide/pyodide.asm.wasm",
+      "pyodide/pyodide.mjs",
+      "pyodide/python_stdlib.zip",
+      "rsa-educational-python-kit.zip"
+    ]
+  }
+}

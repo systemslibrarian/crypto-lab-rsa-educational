@@ -99,6 +99,7 @@ describe('IND-CPA challenger', () => {
   it('accepts only 1 to 3 printable ASCII bytes', () => {
     expect(parseMessage(bytes('abc'), 'm')).toBe('abc');
     expect(() => parseMessage('A', 'm')).toThrow('m must be bytes.');
+    expect(() => parseMessage([65], 'm')).toThrow('m must be bytes.');
     for (const bad of [
       bytes(''),
       bytes('abcd'),

@@ -47,7 +47,7 @@ const mutations = [
   ["reversed worlds", [[C, "const ciphertext = bit === 1 ? c1 : c0;", "const ciphertext = bit === 0 ? c1 : c0;"]]],
   ["fixed coin", [[C, "const bit = (raw[0] & 1) as 0 | 1;", "const bit = ((raw[0] & 0) + 1) as 0 | 1;"]]],
   ["textbook ciphertext unpadded", [[C, "return c.toString(16).padStart(keys.nBytes * 2, '0');", "return c.toString(16);"]]],
-  ["message byte type omitted", [[C, "if (!(raw instanceof Uint8Array)) throw", "if (false && !(raw instanceof Uint8Array)) throw"]]],
+  ["message byte type omitted", [[C, "if (!(raw instanceof Uint8Array)) throw", "if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) throw"]]],
   ["message length bound loosened", [[C, "raw.length > MAX_MESSAGE_CHARS", "raw.length > MAX_MESSAGE_CHARS + 1"]]],
   ["message lower printable bound loosened", [[C, "byte < 0x20", "byte < 0x1f"]]],
   ["message upper printable bound loosened", [[C, "byte > 0x7e", "byte > 0x7f"]]],
