@@ -523,6 +523,11 @@ test('RSA scheme guidance distinguishes OAEP support from profile requirements',
   const lesson = page.locator('#realworld');
   await expect(lesson).toContainText('Use the RSA scheme specified by your protocol');
   await expect(lesson).toContainText('requires OAEP support for new RSA encryption applications');
+  await expect(lesson).toContainText('2048-bit WebCrypto key with SHA-256');
+  await expect(lesson).toContainText('256 − 2 × 32 − 2 = 190 bytes');
+  await expect(lesson).toContainText('The limit counts encoded bytes');
+  await expect(lesson.getByRole('link', { name: 'RFC 8017 §7.1.1' })).toHaveAttribute('href',
+    'https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1.1');
   await expect(lesson).toContainText('retains RSAES-PKCS1-v1_5 for compatibility');
   await expect(lesson.getByRole('link', { name: 'PKCS #1 v2.2' })).toHaveAttribute('href',
     'https://www.rfc-editor.org/rfc/rfc8017.html#section-7');

@@ -33,8 +33,8 @@ export const READING_DATA = {
     },
     pkcs1: {
       doi: '10.17487/rfc8017',
-      cite: 'B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016',
-      short: 'Kaliski, Jonsson and Rusch (RFC 8017)',
+      cite: 'K. Moriarty (ed.), B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016',
+      short: 'Moriarty et al. (RFC 8017)',
       library: 'CL18904',
       checkedUtc: '2026-12-11',
     },

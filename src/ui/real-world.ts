@@ -91,7 +91,11 @@ export function realWorldPanel(): HTMLElement {
   return el('section', { class: 'panel', id: 'realworld' }, [
     el('h2', {}, ['6 · Why real RSA adds padding']),
     el('p', { class: 'lede' }, ['With the same key, raw RSA always encrypts the same message to the same ciphertext, revealing when messages match. RSA-OAEP uses a fresh random seed for each encryption, so repeated encryptions of the same message will usually differ. A random seed can repeat.']),
-    el('p', { class: 'fine' }, ['The OAEP comparison uses “Hi” and a separate 2048-bit WebCrypto key. Changing the small textbook key changes only the textbook examples.']),
+    el('p', { class: 'fine' }, ['The OAEP comparison uses “Hi” and a separate 2048-bit WebCrypto key with SHA-256. Changing the small textbook key changes only the textbook examples.']),
+    el('p', { class: 'fine' }, [
+      el('a', { href: 'https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1.1' }, ['RFC 8017 §7.1.1']),
+      ' limits the input to the modulus length minus twice the hash length minus two bytes. Here that is 256 − 2 × 32 − 2 = 190 bytes. The limit counts encoded bytes, so a UTF-8 message can reach it in fewer than 190 characters.',
+    ]),
     el('div', { class: 'controls' }, [oaepButton]),
     status,
     out,
