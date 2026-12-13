@@ -514,13 +514,16 @@ test('textbook RSA is shown to be deterministic — the same two ciphertexts, by
 
   const verdict = det.locator('.verdict');
   await expect(verdict).toHaveClass(/bad/);
-  await expect(verdict).toContainText('Identical ciphertext');
+  await expect(verdict).toContainText('Identical ciphertexts under the same key reveal equal message representatives.');
   await expect(verdict).not.toContainText('unexpected');
 });
 
 test('RSA scheme guidance distinguishes OAEP support from profile requirements', async ({ page }) => {
   await page.goto('./');
   const lesson = page.locator('#realworld');
+  await expect(lesson).toContainText('With the public modulus n');
+  await expect(lesson).toContainText('Enc(a)·Enc(b) mod n = Enc(a·b mod n)');
+  await expect(lesson).toContainText('The lesson uses the private key to decrypt and check the result.');
   await expect(lesson).toContainText('Use the RSA scheme specified by your protocol');
   await expect(lesson).toContainText('requires OAEP support for new RSA encryption applications');
   await expect(lesson).toContainText('2048-bit WebCrypto key with SHA-256');
@@ -531,6 +534,9 @@ test('RSA scheme guidance distinguishes OAEP support from profile requirements',
   await expect(lesson).toContainText('retains RSAES-PKCS1-v1_5 for compatibility');
   await expect(lesson.getByRole('link', { name: 'PKCS #1 v2.2' })).toHaveAttribute('href',
     'https://www.rfc-editor.org/rfc/rfc8017.html#section-7');
+  const { violations } = await new AxeBuilder({ page }).setLegacyMode(true).include('#realworld')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });
 
 test('real RSA-OAEP is shown to be randomized — two runs, two ciphertexts', async ({ page }) => {
@@ -722,7 +728,7 @@ test('the malleability forgery is real: Enc(a)·Enc(b) decrypts to a·b', async 
 
   const verdict = mal.locator('.verdict');
   await expect(verdict).toHaveClass(/bad/);
-  await expect(verdict).toContainText(`Equals a·b = ${a}·${b} = ${(a * b) % k.n}`);
+  await expect(verdict).toContainText(`Decryption gives a·b mod n = ${a}·${b} mod ${k.n} = ${(a * b) % k.n}`);
   await expect(verdict).not.toContainText('unexpected');
 });
 

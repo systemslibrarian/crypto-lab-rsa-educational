@@ -43,7 +43,7 @@ export function realWorldPanel(): HTMLElement {
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, [`Encrypt ${shown} once`]), codeBox(c1.toString(), 'c1')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, [`Encrypt ${shown} again`]), codeBox(c2.toString(), 'c2')]),
         el('div', { class: 'verdict bad' }, [
-          c1 === c2 ? '✗ Identical ciphertext — an eavesdropper learns the two messages are equal' : 'unexpected',
+          c1 === c2 ? '✗ Identical ciphertexts under the same key reveal equal message representatives.' : 'unexpected',
         ]),
       );
     };
@@ -102,11 +102,11 @@ export function realWorldPanel(): HTMLElement {
     oaepOutput,
     el('h3', { class: 'rt-subhead' }, ['A second reason: textbook RSA is malleable']),
     el('p', { class: 'lede' }, [
-      'An attacker who never sees the key can still ',
+      'With the public modulus n, someone can ',
       el('em', {}, ['multiply']),
-      ' two ciphertexts and get the encryption of the product of the plaintexts — ',
-      el('span', { class: 'mono' }, ['Enc(a)·Enc(b) mod n = Enc(a·b)']),
-      '. The example uses raw RSA. OAEP changes how messages are encoded before the public-key operation.',
+      ' two raw RSA ciphertexts under the same key. The result encrypts the product of their message representatives reduced modulo n: ',
+      el('span', { class: 'mono' }, ['Enc(a)·Enc(b) mod n = Enc(a·b mod n)']),
+      '. The lesson uses the private key to decrypt and check the result. OAEP changes how messages are encoded before the public-key operation.',
     ]),
     malleHost,
     el('p', { class: 'fine' }, [
@@ -154,7 +154,7 @@ function renderMalleability(host: HTMLElement, k: Keypair): void {
     el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['That decrypts to']), codeBox(recovered.toString(), 'recovered')]),
     el('div', { class: `verdict ${match ? 'bad' : 'good'}` }, [
       match
-        ? `⚠ Equals a·b = ${a}·${b} = ${expected} — the attacker forged Enc(a·b) without the key`
+        ? `⚠ Decryption gives a·b mod n = ${a}·${b} mod ${n} = ${expected}.`
         : 'unexpected',
     ]),
     el('p', { class: 'fine' }, [
