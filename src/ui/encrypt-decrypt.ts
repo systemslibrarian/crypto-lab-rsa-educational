@@ -8,8 +8,10 @@ import { renderModexp } from './step-trace';
 import { onKey } from './store';
 import type { RoundTripResult } from './round-trip';
 
+const MAX_MESSAGE_CHARACTERS = 8;
+
 export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | null) => void): HTMLElement {
-  const msg = el('input', { type: 'text', id: 'ed-msg', value: 'Hi', maxlength: '8', class: 'text' }) as HTMLInputElement;
+  const msg = el('input', { type: 'text', id: 'ed-msg', value: 'Hi', class: 'text' }) as HTMLInputElement;
   const out = el('div', { class: 'io-out' });
   const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
 
@@ -22,6 +24,10 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
       status.replaceChildren();
       let result: RoundTripResult | null = null;
       try {
+        if (msg.value.length > MAX_MESSAGE_CHARACTERS) {
+          throw new Error(`Use at most ${MAX_MESSAGE_CHARACTERS} characters in this exercise. The entered text was kept.`);
+        }
+
         const m = encodeMessage(msg.value, k.pub.n);
         const c = encrypt(m, k.pub);
         const back = decrypt(c.value, k.priv);
@@ -50,7 +56,7 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
 
   return el('section', { class: 'panel', id: 'encrypt' }, [
     el('h2', {}, ['3 · Encrypt & decrypt']),
-    el('p', { class: 'lede' }, ['Type a short ASCII message (character codes 0–127), with no leading NUL (zero byte). It is encoded as an integer m < n, encrypted with (n, e), and decrypted back with d. Other text is rejected rather than changed.']),
+    el('p', { class: 'lede' }, [`Type a single line of up to ${MAX_MESSAGE_CHARACTERS} ASCII characters (codes 0–127), with no leading NUL (zero byte). The packed integer m must be smaller than n. Text that does not fit stays in the field and the calculation stops.`]),
     el('div', { class: 'controls' }, [
       el('div', { class: 'field' }, [el('label', { for: 'ed-msg' }, ['Message (short ASCII)']), msg]),
     ]),

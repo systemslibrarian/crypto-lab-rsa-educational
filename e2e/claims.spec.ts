@@ -239,6 +239,27 @@ test('unsupported text is visibly rejected, clears stale output, and recovers', 
   await expect(ioRow(enc, 'Decrypted').locator('.codebox__value')).toContainText('"Hi"');
 });
 
+test('long pasted RSA messages remain visible and clear stale evidence', async ({ page }) => {
+  const enc = page.locator('#encrypt');
+  const input = enc.getByRole('textbox', { name: 'Message (short ASCII)' });
+  const example = 'classroom12345';
+  await expect(ioRow(enc, 'Decrypted')).toContainText('"Hi"');
+
+  await input.focus();
+  await input.selectText();
+  await page.keyboard.insertText(example);
+  await expect(input).toHaveValue(example);
+  await expect(enc.locator('.status')).toContainText('at most 8 characters');
+  await expect(enc.locator('.io-row')).toHaveCount(0);
+  await expect(page.locator('#roundtrip .flow')).toHaveCount(0);
+
+  await input.fill('A');
+  await expect(ioRow(enc, 'Decrypted')).toContainText('"A"');
+  const scan = await new AxeBuilder({ page }).include('#encrypt')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('changing the message changes the ciphertext and still round-trips', async ({ page }) => {
   const k = await pageKey(page);
   const enc = page.locator('#encrypt');
