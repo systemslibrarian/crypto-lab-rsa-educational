@@ -260,6 +260,27 @@ test('long pasted RSA messages remain visible and clear stale evidence', async (
   expect(scan.violations).toEqual([]);
 });
 
+test('a pasted RSA line break stays visible and never encrypts joined text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const enc = page.locator('#encrypt');
+  const message = enc.getByRole('textbox', { name: 'Message (short ASCII)' });
+  await expect(ioRow(enc, 'Decrypted')).toContainText('"Hi"');
+
+  await message.focus();
+  await message.selectText();
+  await page.keyboard.insertText('A\n');
+  await expect(message).toHaveValue('A\n');
+  await expect(message).toBeFocused();
+  await expect(message).toHaveAttribute('aria-invalid', 'true');
+  await expect(enc.getByRole('status')).toContainText('Use a single line');
+  await expect(enc.locator('.io-row')).toHaveCount(0);
+  await expect(page.locator('#roundtrip .flow')).toHaveCount(0);
+
+  await message.fill('AB');
+  await expect(message).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(ioRow(enc, 'Decrypted')).toContainText('"AB"');
+});
+
 test('changing the message changes the ciphertext and still round-trips', async ({ page }) => {
   const k = await pageKey(page);
   const enc = page.locator('#encrypt');

@@ -11,7 +11,7 @@ import type { RoundTripResult } from './round-trip';
 const MAX_MESSAGE_CHARACTERS = 8;
 
 export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | null) => void): HTMLElement {
-  const msg = el('input', { type: 'text', id: 'ed-msg', value: 'Hi', class: 'text' }) as HTMLInputElement;
+  const msg = el('textarea', { id: 'ed-msg', rows: 2, class: 'text' }, ['Hi']);
   const out = el('div', { class: 'io-out' });
   const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
 
@@ -24,6 +24,9 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
       status.replaceChildren();
       let result: RoundTripResult | null = null;
       try {
+        if (msg.value.includes('\n')) {
+          throw new Error('Use a single line. The pasted line break was kept, and nothing was encrypted.');
+        }
         if (msg.value.length > MAX_MESSAGE_CHARACTERS) {
           throw new Error(`Use at most ${MAX_MESSAGE_CHARACTERS} characters in this exercise. The entered text was kept.`);
         }
@@ -39,10 +42,12 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
           row('Decrypted c^d mod n', `${back.value}  →  "${recoveredText}"`, back.value === m),
           disclosure('Explore square-and-multiply', samHost(m, k.pub.e, k.pub.n), 'ed-math-toggle'),
         );
+        msg.removeAttribute('aria-invalid');
         status.className = 'status warn';
         status.replaceChildren(el('span', {}, ['⚠ Textbook RSA — no padding. Teaching only, never use raw RSA for real messages.']));
         result = { key: k, text: msg.value, m, ciphertext: c.value, recovered: back.value, recoveredText };
       } catch (err) {
+        msg.setAttribute('aria-invalid', 'true');
         status.className = 'status bad';
         const m = err instanceof PlaintextRangeError ? err.message : (err as Error).message;
         status.replaceChildren(el('span', {}, ['⚠ ' + m]));

@@ -124,7 +124,7 @@ a { color: var(--link); }
 .field { display: flex; flex-direction: column; gap: 0.25rem; }
 .field.grow { flex: 1 1 16rem; }
 .field label, .step__label { font-size: 0.85rem; color: var(--text-muted); }
-input, select {
+input, select, textarea.text {
   background: var(--bg-inset);
   border: 1px solid var(--control-border);
   color: var(--text);
@@ -133,7 +133,8 @@ input, select {
   font: inherit;
 }
 input.num, select.num { width: 8rem; }
-input.text { min-width: 12rem; width: 100%; }
+input.text, textarea.text { min-width: 12rem; width: 100%; }
+textarea.text { resize: vertical; }
 .check { display: flex; align-items: center; gap: 0.4rem; color: var(--text-muted); font-size: 0.9rem; }
 
 /* Every button draws its edge from --control-border, not --border-color.
