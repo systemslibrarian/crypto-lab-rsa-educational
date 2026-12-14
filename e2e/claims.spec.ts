@@ -468,11 +468,18 @@ test('an untampered signature verifies, and the page shows the two values that m
 test('tampering after signing fails verification and says why', async ({ page }) => {
   const sign = page.locator('#sign');
   const signatureBefore = bigOf(await rowValue(sign, 'Signature s'));
+  const verdict = sign.getByRole('status');
+  await expect(verdict).toContainText('Signature VALID');
+  await expect(verdict).toHaveAttribute('aria-atomic', 'true');
+  const originalRegion = await verdict.elementHandle();
+  const tamper = sign.getByRole('checkbox', { name: /Tamper with the message/ });
 
-  await page.locator('#sv-tamper').check();
+  await tamper.press('Space');
 
-  await expect(sign.locator('.verdict')).toHaveClass(/bad/);
-  await expect(sign.locator('.verdict')).toContainText('the delivered text’s digest differs');
+  await expect(verdict).toHaveClass(/bad/);
+  await expect(verdict).toContainText('the delivered text’s digest differs');
+  await expect(tamper).toBeFocused();
+  expect(await originalRegion!.evaluate(element => element.isConnected)).toBe(true);
   await expect(sign.getByText(/This small toy digest can collide/)).toBeVisible();
   // The delivered message is what changed — the signature is untouched.
   expect(bigOf(await rowValue(sign, 'Signature s'))).toBe(signatureBefore);
@@ -482,8 +489,12 @@ test('tampering after signing fails verification and says why', async ({ page })
   expect(recovered).not.toBe(expected);
 
   // Unchecking restores the valid verdict — the failure path is reversible, not a dead end.
-  await page.locator('#sv-tamper').uncheck();
-  await expect(sign.locator('.verdict')).toHaveClass(/good/);
+  await tamper.press('Space');
+  await expect(verdict).toHaveClass(/good/);
+  await expect(verdict).toContainText('Signature VALID');
+  const { violations } = await new AxeBuilder({ page }).include('#sign')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });
 
 test('editing the signed message re-signs rather than reusing a stale signature', async ({ page }) => {

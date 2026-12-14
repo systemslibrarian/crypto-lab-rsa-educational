@@ -189,6 +189,7 @@ textarea.text { resize: vertical; }
 
 /* IO rows */
 .io-out { display: grid; gap: 0.6rem; margin-top: 0.5rem; }
+.io-out + .verdict { margin-top: 0.6rem; }
 .io-row { display: grid; gap: 0.25rem; }
 .io-row__label { font-size: 0.85rem; color: var(--text-muted); }
 .io-row.good .io-row__label { color: var(--good); }

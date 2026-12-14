@@ -8,6 +8,7 @@ export function signVerifyPanel(): HTMLElement {
   const msg = el('input', { type: 'text', id: 'sv-msg', value: 'transfer $100', class: 'text' }) as HTMLInputElement;
   const tamper = el('input', { type: 'checkbox', id: 'sv-tamper' }) as HTMLInputElement;
   const out = el('div', { class: 'io-out' });
+  const verdict = el('div', { class: 'verdict', role: 'status', 'aria-atomic': 'true' });
 
   let render = () => {};
   onKey((k) => {
@@ -19,18 +20,22 @@ export function signVerifyPanel(): HTMLElement {
       const delivered = tamper.checked ? original + ' (altered)' : original;
       const res = verify(delivered, signature, k.pub);
 
-      const verdict = res.ok && tamper.checked
-        ? el('div', { class: 'verdict' }, ['Toy digest collision. The altered text produced the same digest, so the arithmetic check passed without establishing that the text was unchanged.'])
-        : res.ok
-        ? el('div', { class: 'verdict good' }, ['✓ Signature VALID — the displayed message digest matches under this public key'])
-        : el('div', { class: 'verdict bad' }, ['✗ Signature INVALID — the delivered text’s digest differs from the signed digest']);
+      if (res.ok && tamper.checked) {
+        verdict.className = 'verdict';
+        verdict.textContent = 'Toy digest collision. The altered text produced the same digest, so the arithmetic check passed without establishing that the text was unchanged.';
+      } else if (res.ok) {
+        verdict.className = 'verdict good';
+        verdict.textContent = '✓ Signature VALID — the displayed message digest matches under this public key';
+      } else {
+        verdict.className = 'verdict bad';
+        verdict.textContent = '✗ Signature INVALID — the delivered text’s digest differs from the signed digest';
+      }
 
       out.append(
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['H(message) signed — H = FNV-1a on UTF-8 bytes, reduced modulo n; zero maps to one']), codeBox(digest.toString(), 'digest')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Signature s = H(m)^d mod n  (H = toy hash)']), codeBox(signature.toString(), 'signature')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Delivered message verifier sees']), codeBox(delivered, 'message')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Recovered s^e mod n vs fresh H(m)']), codeBox(`${res.recovered}  vs  ${res.expected}`, 'check')]),
-        verdict,
       );
     };
     render();
@@ -58,5 +63,6 @@ export function signVerifyPanel(): HTMLElement {
       ]),
     ]),
     out,
+    verdict,
   ]);
 }
