@@ -31,6 +31,8 @@ Generate a keypair from two small primes between 2 and 65,537 (or roll random on
 
 The key generator uses the inverse modulo φ(n) for its worked trace. With p = 5, q = 11 and e = 3 it displays d = 27. RFC 8017 §3.2 also allows d = 7 because 3 × 7 is 1 modulo λ(55) = 20. Both invert the public operation on every residue modulo 55. The clock distinguishes the coprime case, where Euler’s theorem applies directly, from the general argument modulo the two primes. The lesson permits 2 as a prime for classroom arithmetic. A valid RFC 8017 RSA key uses distinct odd primes. With p = 2 and q = 3, φ(6) = 2 and the exercise has no exponent in its range 1 < e < φ(n). The signing panel feeds UTF-8 bytes into FNV-1a, then reduces the 64-bit result modulo n and maps zero to one for its classroom digest.
 
+The signing input keeps line breaks and includes each one as an LF byte (`0A`) in the digest. The verifier’s displayed message preserves them as well.
+
 ## What Can Go Wrong
 
 - **The teaching text encoding is limited** — the encrypt/decrypt playground packs up to eight ASCII characters (codes 0–127) from one line in base-256. Longer or multi-line entries stay in the field and stop the calculation. Non-ASCII text and a leading NUL (zero byte) are visibly rejected: an integer alone cannot preserve leading zero bytes. Empty text maps to zero, and the packed integer must still be smaller than `n`. This encoding is for inspecting textbook RSA arithmetic; it is not a general message format.

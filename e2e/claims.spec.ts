@@ -857,6 +857,29 @@ test('the signing digest reflects the UTF-8 bytes students enter', async ({ page
   }
 });
 
+test('the signing input and delivered message preserve an entered line break', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sign = page.locator('#sign');
+  const message = sign.getByRole('textbox', { name: 'Message to sign' });
+  const delivered = ioRow(sign, 'Delivered message').locator('.codebox__value');
+  const digest = ioRow(sign, 'H(message) signed').locator('.codebox__value');
+  await message.fill('A\nB');
+  await expect(message).toHaveValue('A\nB');
+  expect(await delivered.innerText()).toBe('A\nB');
+  await expect(digest).toHaveText('18351');
+  await expect(message).toBeFocused();
+  const key = await pageKey(page);
+  const signature = bigOf(await rowValue(sign, 'Signature s'));
+  expect(modexp(signature, key.e, key.n)).toBe(18351n);
+  const { violations } = await new AxeBuilder({ page }).include('#sign')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+
+  await message.fill('AB');
+  await expect(digest).toHaveText('13439');
+  await expect(delivered).toHaveText('AB');
+});
+
 test('the clock labels an unchanged RSA mark and retires the animation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('.');

@@ -5,7 +5,7 @@ import { el, clear, codeBox } from './dom';
 import { onKey } from './store';
 
 export function signVerifyPanel(): HTMLElement {
-  const msg = el('input', { type: 'text', id: 'sv-msg', value: 'transfer $100', class: 'text' }) as HTMLInputElement;
+  const msg = el('textarea', { id: 'sv-msg', rows: 2, class: 'text', 'aria-describedby': 'sv-msg-help' }, ['transfer $100']);
   const tamper = el('input', { type: 'checkbox', id: 'sv-tamper' }) as HTMLInputElement;
   const out = el('div', { class: 'io-out' });
   const verdict = el('div', { class: 'verdict', role: 'status', 'aria-atomic': 'true' });
@@ -34,7 +34,7 @@ export function signVerifyPanel(): HTMLElement {
       out.append(
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['H(message) signed — H = FNV-1a on UTF-8 bytes, reduced modulo n; zero maps to one']), codeBox(digest.toString(), 'digest')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Signature s = H(m)^d mod n  (H = toy hash)']), codeBox(signature.toString(), 'signature')]),
-        el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Delivered message verifier sees']), codeBox(delivered, 'message')]),
+        el('div', { class: 'io-row delivered-message' }, [el('span', { class: 'io-row__label' }, ['Delivered message verifier sees']), codeBox(delivered, 'message')]),
         el('div', { class: 'io-row' }, [el('span', { class: 'io-row__label' }, ['Recovered s^e mod n vs fresh H(m)']), codeBox(`${res.recovered}  vs  ${res.expected}`, 'check')]),
       );
     };
@@ -57,6 +57,7 @@ export function signVerifyPanel(): HTMLElement {
       el('div', { class: 'field grow' }, [el('label', { for: 'sv-msg' }, ['Message to sign']), msg]),
       el('label', { class: 'check', for: 'sv-tamper' }, [tamper, ' Tamper with the message after signing']),
     ]),
+    el('p', { class: 'fine', id: 'sv-msg-help' }, ['Line breaks are included in the digest as UTF-8 line feeds (0A).']),
     el('div', { class: 'status warn' }, [
       el('span', {}, [
         '⚠ Textbook RSA signing — no padding (no PKCS#1 v1.5, no PSS), and the 64-bit FNV-1a toy hash reads the UTF-8 message bytes, reduces the result modulo n, and maps zero to one for this exercise. It is not collision resistant, so these signatures are forgeable. Teaching only.',
