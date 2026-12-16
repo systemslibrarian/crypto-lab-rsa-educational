@@ -39,7 +39,7 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
           row('Message → integer m', m.toString()),
           explainEncoding(msg.value, m),
           row('Ciphertext c = m^e mod n', c.value.toString()),
-          row('Decrypted c^d mod n', `${back.value}  →  "${recoveredText}"`, back.value === m),
+          row('Decrypted c^d mod n', `${back.value} → ${JSON.stringify(recoveredText)}`, back.value === m, 'delivered-message'),
           disclosure('Explore square-and-multiply', samHost(m, k.pub.e, k.pub.n), 'ed-math-toggle'),
         );
         msg.removeAttribute('aria-invalid');
@@ -70,11 +70,13 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
   ]);
 }
 
-function row(label: string, value: string, ok?: boolean): HTMLElement {
+function row(label: string, value: string, ok?: boolean, valueClass?: string): HTMLElement {
   const cls = ok === undefined ? 'io-row' : ok ? 'io-row good' : 'io-row bad';
+  const box = codeBox(value, label);
+  if (valueClass) box.classList.add(valueClass);
   return el('div', { class: cls }, [
     el('span', { class: 'io-row__label' }, [ok === true ? '✓ ' + label : label]),
-    codeBox(value, label),
+    box,
   ]);
 }
 

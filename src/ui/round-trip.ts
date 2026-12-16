@@ -81,7 +81,7 @@ function renderFlow({ key: k, text, m, ciphertext: c, recovered: back, recovered
     `Round trip: message ${label} becomes integer m = ${m}, is encrypted with the public key to ciphertext c = ${c}, ` +
     `then decrypted with the private key to m = ${back}. ` +
     (matches ? `Recovered ${backLabel}.` : 'The recovered message differs.') }, [
-    node('text', label),
+    node('text', label, 'flow-node--text'),
     el('div', { class: 'flow-arrow', 'aria-hidden': 'true' }, ['→']),
     node('encode', `m = ${m}`),
     op(`c = m^${k.pub.e} mod ${k.pub.n}`, `🔓 public (n, e)`, 'pub'),
@@ -89,7 +89,7 @@ function renderFlow({ key: k, text, m, ciphertext: c, recovered: back, recovered
     op(`m = c^${k.priv.d} mod ${k.priv.n}`, `🔑 private (d, n)`, 'priv'),
     node('recovered', `m = ${back}`, matches ? 'ok' : 'bad'),
     el('div', { class: 'flow-arrow', 'aria-hidden': 'true' }, ['→']),
-    node('decode', backLabel, matches ? 'ok' : 'bad'),
+    node('decode', backLabel, `flow-node--text ${matches ? 'ok' : 'bad'}`),
   ]);
 }
 

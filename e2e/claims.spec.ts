@@ -239,6 +239,24 @@ test('unsupported text is visibly rejected, clears stale output, and recovers', 
   await expect(ioRow(enc, 'Decrypted').locator('.codebox__value')).toContainText('"Hi"');
 });
 
+test('RSA recovered text and round-trip previews preserve significant whitespace', async ({ page }) => {
+  const key = await pageKey(page);
+  const encrypt = page.locator('#encrypt');
+  const recovered = encrypt.getByRole('group', { name: 'Decrypted c^d mod n' });
+  const labels = page.locator('#roundtrip .flow-node--text .flow-node__main');
+  for (const [input, packed] of [['  ', 8224n], ['\tA', 2369n]] as const) {
+    await encrypt.getByRole('textbox', { name: 'Message (short ASCII)' }).fill(input);
+    expect(bigOf(await rowValue(encrypt, 'Message → integer m'))).toBe(packed);
+    expect(bigOf(await rowValue(encrypt, 'Ciphertext'))).toBe(modexp(packed, key.e, key.n));
+    expect(await recovered.innerText()).toBe(`${packed} → ${JSON.stringify(input)}`);
+    expect(await labels.first().innerText()).toBe(JSON.stringify(input));
+    expect(await labels.last().innerText()).toBe(JSON.stringify(input));
+  }
+  const scan = await new AxeBuilder({ page }).include('#encrypt').include('#roundtrip')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('long pasted RSA messages remain visible and clear stale evidence', async ({ page }) => {
   const enc = page.locator('#encrypt');
   const input = enc.getByRole('textbox', { name: 'Message (short ASCII)' });

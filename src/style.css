@@ -222,6 +222,7 @@ textarea.text { resize: vertical; }
   white-space: nowrap;
 }
 .delivered-message .codebox__value { white-space: pre-wrap; overflow-wrap: anywhere; }
+.flow-node--text .flow-node__main { white-space: pre-wrap; }
 /* `.codebox__value` is a keyboard tab stop (see dom.ts): it is a scrolling
    region with no focusable content of its own, so WCAG 2.1.1 requires one — and
    2.4.7 then requires that the focus be visible. */
