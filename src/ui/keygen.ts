@@ -8,7 +8,7 @@ import {
   randomKeypair,
   validExponents,
 } from '../rsa/keygen';
-import { isProbablePrime } from '../rsa/bigint-math';
+import { gcd, isProbablePrime } from '../rsa/bigint-math';
 import { el, clear } from './dom';
 import { renderSteps } from './step-trace';
 import { getKey, setKey } from './store';
@@ -41,7 +41,12 @@ export function keygenPanel(): HTMLElement {
     if (p > MAX_EDUCATIONAL_PRIME || q > MAX_EDUCATIONAL_PRIME) return;
     if (!isProbablePrime(p) || !isProbablePrime(q) || p === q) return;
     const phi = (p - 1n) * (q - 1n);
-    for (const e of validExponents(phi)) {
+    const exponents = validExponents(phi);
+    const preferred = BigInt(preferredExponent);
+    if (preferred > 1n && preferred < phi && gcd(preferred, phi) === 1n && !exponents.includes(preferred)) {
+      exponents.push(preferred);
+    }
+    for (const e of exponents) {
       eSelect.append(el('option', { value: e.toString() }, [e.toString()]));
     }
     if (eSelect.querySelector(`option[value="${preferredExponent}"]`)) {
