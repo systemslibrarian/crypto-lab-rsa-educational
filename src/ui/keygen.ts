@@ -24,6 +24,7 @@ export function keygenPanel(): HTMLElement {
   const eSelect = el('select', { id: 'kg-e', class: 'num' }) as HTMLSelectElement;
   const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
   const trace = el('div', { class: 'trace-host' });
+  let preferredExponent = '17';
 
   function refreshExponents(): void {
     clear(eSelect);
@@ -43,6 +44,9 @@ export function keygenPanel(): HTMLElement {
     for (const e of validExponents(phi)) {
       eSelect.append(el('option', { value: e.toString() }, [e.toString()]));
     }
+    if (eSelect.querySelector(`option[value="${preferredExponent}"]`)) {
+      eSelect.value = preferredExponent;
+    }
   }
 
   function activeKeyNote(): string {
@@ -53,7 +57,10 @@ export function keygenPanel(): HTMLElement {
   function markDraft(): void {
     clear(trace);
     status.className = 'status';
-    status.textContent = 'Inputs changed. Choose Generate to use these parameters.' + activeKeyNote();
+    const replacement = eSelect.value && eSelect.value !== preferredExponent
+      ? ` Exponent ${preferredExponent} is unavailable for these primes. The form selected ${eSelect.value}.`
+      : '';
+    status.textContent = 'Inputs changed.' + replacement + ' Choose Generate to use these parameters.' + activeKeyNote();
   }
 
   function build(): void {
@@ -63,6 +70,7 @@ export function keygenPanel(): HTMLElement {
       const e = BigInt(eSelect.value || '0');
       const k = generateKeypair(p, q, e);
       setKey(k);
+      preferredExponent = eSelect.value;
       status.className = 'status ok';
       const detail = p === 2n || q === 2n
         ? ' Prime 2 is allowed here for arithmetic. RFC 8017 requires distinct odd primes.'
@@ -92,7 +100,10 @@ export function keygenPanel(): HTMLElement {
       markDraft();
     });
   }
-  eSelect.addEventListener('change', markDraft);
+  eSelect.addEventListener('change', () => {
+    preferredExponent = eSelect.value;
+    markDraft();
+  });
 
   const datalist = el('datalist', { id: 'small-primes' }, SMALL_PRIMES.map((p) => el('option', { value: String(p) })));
   pInput.setAttribute('list', 'small-primes');
@@ -147,7 +158,6 @@ export function keygenPanel(): HTMLElement {
 
   // initial render
   refreshExponents();
-  eSelect.value = '17';
   build();
   return panel;
 }

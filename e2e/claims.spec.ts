@@ -866,6 +866,38 @@ test('key parameters become a draft until Generate succeeds', async ({ page }) =
   await expect(status).toContainText('n = 55, e = 3');
 });
 
+test('changing a prime retains the chosen RSA exponent or announces its replacement', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.locator('#keygen');
+  const q = panel.getByRole('spinbutton', { name: 'Prime q' });
+  const exponent = panel.getByRole('combobox', { name: 'Exponent e' });
+  const status = panel.getByRole('status');
+  const generate = panel.getByRole('button', { name: 'Generate', exact: true });
+  await expect(exponent).toHaveValue('17');
+  await q.fill('');
+  await q.fill('269');
+  await expect(q).toBeFocused();
+  await expect(exponent).toHaveValue('17');
+  await expect(status).toContainText('n = 67591, e = 17');
+  await generate.press('Enter');
+  expect(await pageKey(page)).toMatchObject({ n: 69133n, e: 17n, d: 52465n });
+  expect(await rowValue(page.locator('#encrypt'), 'Ciphertext')).toBe('10135');
+
+  await q.fill('307');
+  await expect(exponent).toHaveValue('5');
+  await expect(status).toContainText('Exponent 17 is unavailable for these primes. The form selected 5.');
+  await expect(status).toContainText('n = 69133, e = 17');
+  await expect(panel.locator('.trace-host')).toBeEmpty();
+  expect(await rowValue(page.locator('#encrypt'), 'Ciphertext')).toBe('10135');
+  await generate.press('Enter');
+  await expect(generate).toBeFocused();
+  expect(await pageKey(page)).toMatchObject({ n: 78899n, e: 5n, d: 62669n });
+  expect(await rowValue(page.locator('#encrypt'), 'Ciphertext')).toBe('54174');
+  const { violations } = await new AxeBuilder({ page }).include('#keygen')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('the signing digest reflects the UTF-8 bytes students enter', async ({ page }) => {
   await page.goto('./');
   const digest = page.locator('#sign .io-row').first().locator('code').first();
