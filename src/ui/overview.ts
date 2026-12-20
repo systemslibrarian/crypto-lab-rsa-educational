@@ -36,7 +36,7 @@ export function overviewPanel(): HTMLElement {
       'The 2048 in RSA-2048 is the modulus length, not 2048 bits of security. ',
       el('a', { href: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf' }, ['NIST SP 800-57 Part 1, Table 2']),
       ' associates RSA-2048 with 112 bits of classical security and RSA-3072 with 128. ',
-      'Those estimates do not protect against Shor’s algorithm on a sufficiently capable fault-tolerant quantum computer. Quantum computers already exist, but none has publicly demonstrated that capability against deployed RSA keys.',
+      'Those estimates do not protect against Shor’s algorithm on a sufficiently capable fault-tolerant quantum computer. Quantum computers already exist. A fault-tolerant machine can still be too small or slow to compromise deployed RSA keys. No public demonstration has reached that Q-Day threshold.',
     ]),
     el('p', { class: 'fine' }, [
       'In a hybrid encryption scheme, RSA-OAEP can carry a short secret used to establish a symmetric key; an authenticated cipher such as AES-GCM protects the larger message. ',
