@@ -1,6 +1,6 @@
 // Related demos — cross-links to sibling labs (fleet-standard footer).
 // Points learners from textbook RSA to the attack lab and the post-quantum
-// schemes built to replace RSA once large quantum computers arrive.
+// schemes built to replace RSA before a quantum computer can threaten real-world keys.
 
 import { el } from './dom';
 import { LINKS } from '../rsa/links';
