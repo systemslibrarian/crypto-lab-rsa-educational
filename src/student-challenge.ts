@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import {
   mountStudentWorkspace,
   type StudentExercise,
@@ -208,6 +209,7 @@ export function rsaChallengePanel(): HTMLElement {
       label: 'Download the Python kit',
     },
     exportFilename: 'rsa-educational-ind-cpa-experiment.json',
+    onMount: addNativeKitNotice,
   });
   return panel;
 }
