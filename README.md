@@ -110,7 +110,8 @@ pinned at a reviewed commit).
 
 The panel links `rsa-educational-python-kit.zip`, built from [python/](python/):
 the same game in Python, `run_game.py`, the starter, the worked solution and the
-kit's tests. See [python/README.md](python/README.md) and the worksheet
+kit's tests. The native kit runs Python with your local account’s permissions.
+Run only your own or trusted Python files. See [python/README.md](python/README.md) and the worksheet
 [docs/attack-challenge.md](docs/attack-challenge.md).
 
 Tests: `src/rsa/ind-challenge.test.ts` (19 tests of the game),

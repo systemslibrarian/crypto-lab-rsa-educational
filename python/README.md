@@ -3,6 +3,10 @@
 The same game as the Challenge panel on the Educational RSA page, on your own
 computer. You need Python 3.10 or newer.
 
+Run only your own or trusted Python files. The kit starts each program with
+your local account’s permissions, including access to files and the network
+that your account can use.
+
 ## Start here
 
 ```bash
@@ -52,9 +56,10 @@ Return 0 if m0 was encrypted or 1 if m1 was encrypted (`True` and `False`
 count as 1 and 0). Each game runs your file again from the start, with a new
 key and a new secret bit.
 
-As on the page, your program runs in a separate Python process. It reaches the
-game only through these three methods: the key and the secret bit stay in
-`run_game.py`'s own process. What your program prints appears in the terminal.
+The native kit runs your code in a child Python process. The three oracle
+methods are the exercise interface to the state held by `run_game.py`.
+What your program prints appears in the terminal. The child process keeps
+your local account’s permissions.
 
 ## How to win, and what ends a run
 
