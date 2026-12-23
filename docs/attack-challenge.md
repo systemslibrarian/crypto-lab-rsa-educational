@@ -63,8 +63,8 @@ for each, and checks that the restored source builds the same bundle again.
 
 The kit's tests (`python/tests/test_kit.py`, also run by `npm test`) check the
 same rules, refusal texts and limits, that the program gets only `public_key`,
-`encrypt` and `challenge`, and that it accepts and refuses the same values as
-the page.
+`encrypt` and `challenge` and runs in a separate process that does not hold the
+game, and that it accepts and refuses the same values as the page.
 
 ## Further reading
 

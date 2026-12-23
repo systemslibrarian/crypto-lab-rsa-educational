@@ -52,6 +52,10 @@ Return 0 if m0 was encrypted or 1 if m1 was encrypted (`True` and `False`
 count as 1 and 0). Each game runs your file again from the start, with a new
 key and a new secret bit.
 
+As on the page, your program runs in a separate Python process. It reaches the
+game only through these three methods: the key and the secret bit stay in
+`run_game.py`'s own process. What your program prints appears in the terminal.
+
 ## How to win, and what ends a run
 
 Your score is the percentage of games in which your program named the
@@ -60,8 +64,7 @@ encrypted message. A program that only guesses wins about half of the games.
 As on the page, the first broken rule ends the game with an error and stops
 the run, even when your program catches the error: a wrong message, a second
 challenge, a 17th `encrypt` call, more than 1,024 oracle calls, an exception,
-an answer other than 0 or 1, or more than 4 seconds for one game (on Windows
-the kit can check the time only after your program returns).
+an answer other than 0 or 1, or more than 4 seconds for one game.
 
 `run_game.py` prints the number of games won, the success rate, the signed
 advantage (2 × success rate − 1) and the Wilson 95% interval, as the page does.
@@ -69,7 +72,8 @@ advantage (2 × success rate − 1) and the Wilson 95% interval, as the page doe
 
 ## What is in the kit
 
-- `run_game.py` runs your program against fresh games and counts the wins.
+- `run_game.py` runs your program in a separate Python process against fresh
+  games and counts the wins.
 - `oracle.py` and `labkit/game.py`: the game, written again in Python with the
   same rules, limits and refusal texts as the page.
 - `labkit/helpers.py`: the helpers that the page also puts in scope (`hex`,

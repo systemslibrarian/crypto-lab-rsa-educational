@@ -161,7 +161,7 @@ export function rsaChallengePanel(): HTMLElement {
       title: 'A classroom experiment',
       steps: [
         'Predict the success rate for Textbook RSA before you run any code.',
-        'Write a program that wins every Textbook RSA game, using only the oracle.',
+        'Write a program for Textbook RSA that uses only the oracle. Run it and compare the result with your prediction.',
         'Run the same program on RSA-OAEP. Explain why it no longer wins.',
         'Explain why a larger textbook RSA key would not stop this attack.',
       ],

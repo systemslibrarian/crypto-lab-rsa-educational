@@ -114,7 +114,7 @@ kit's tests. See [python/README.md](python/README.md) and the worksheet
 [docs/attack-challenge.md](docs/attack-challenge.md).
 
 Tests: `src/rsa/ind-challenge.test.ts` (19 tests of the game),
-`src/python-kit.test.ts` (the kit's files match the page, and its 28 Python
+`src/python-kit.test.ts` (the kit's files match the page, and its 32 Python
 tests pass), `e2e/student-challenge.claims.spec.ts` (10 browser tests) and
 `npm run test:student-mutations` (26 deliberate mistakes in the game, each
 caught by the test that names it).
