@@ -64,7 +64,25 @@ async function rowValue(scope: Locator, labelContains: string): Promise<string> 
   return (await ioRow(scope, labelContains).locator('.codebox__value').innerText()).trim();
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
+  if (process.env.RSA_ORDINARY_INPUT_CHECK === '1' && testInfo.title.startsWith('a pasted RSA line break')) {
+    await page.route('**/crypto-lab-rsa-educational/', route => route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><html lang="en"><title>Ordinary RSA input check</title><main></main>
+        <script type="module">
+          import './src/style.css';
+          import { encryptDecryptPanel } from './src/ui/encrypt-decrypt.ts';
+          import { roundTripPanel } from './src/ui/round-trip.ts';
+          import { generateKeypair } from './src/rsa/keygen.ts';
+          import { setKey } from './src/ui/store.ts';
+          const trip = roundTripPanel();
+          document.querySelector('main').append(encryptDecryptPanel(trip.show), trip.element);
+          setKey(generateKeypair(257n, 263n, 17n));
+        </script></html>`,
+    }));
+    await page.goto('.');
+    return;
+  }
   await page.goto('.');
   await expect(page.locator('#keygen .status')).toHaveClass(/ok/);
 });
@@ -291,12 +309,18 @@ test('a pasted RSA line break stays visible and never encrypts joined text', asy
   await expect(message).toBeFocused();
   await expect(message).toHaveAttribute('aria-invalid', 'true');
   await expect(enc.getByRole('status')).toContainText('Use a single line');
+  await expect(message).toHaveAccessibleDescription(/Use a single line/);
   await expect(enc.locator('.io-row')).toHaveCount(0);
   await expect(page.locator('#roundtrip .flow')).toHaveCount(0);
 
   await message.fill('AB');
   await expect(message).not.toHaveAttribute('aria-invalid', 'true');
   await expect(ioRow(enc, 'Decrypted')).toContainText('"AB"');
+  await expect(message).toHaveAccessibleDescription(/Type a single line of up to 8 ASCII characters/);
+  await expect(message).not.toHaveAccessibleDescription(/The pasted line break was kept/);
+  const scan = await new AxeBuilder({ page }).include('#encrypt')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('changing the message changes the ciphertext and still round-trips', async ({ page }) => {

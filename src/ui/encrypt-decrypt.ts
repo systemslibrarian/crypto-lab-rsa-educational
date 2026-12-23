@@ -11,9 +11,9 @@ import type { RoundTripResult } from './round-trip';
 const MAX_MESSAGE_CHARACTERS = 8;
 
 export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | null) => void): HTMLElement {
-  const msg = el('textarea', { id: 'ed-msg', rows: 2, class: 'text' }, ['Hi']);
+  const msg = el('textarea', { id: 'ed-msg', rows: 2, class: 'text', 'aria-describedby': 'ed-msg-help' }, ['Hi']);
   const out = el('div', { class: 'io-out' });
-  const status = el('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
+  const status = el('div', { id: 'ed-msg-status', class: 'status', role: 'status', 'aria-live': 'polite' });
 
   let render = () => {};
 
@@ -43,11 +43,13 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
           disclosure('Explore square-and-multiply', samHost(m, k.pub.e, k.pub.n), 'ed-math-toggle'),
         );
         msg.removeAttribute('aria-invalid');
+        msg.setAttribute('aria-describedby', 'ed-msg-help');
         status.className = 'status warn';
         status.replaceChildren(el('span', {}, ['⚠ Textbook RSA — no padding. Teaching only, never use raw RSA for real messages.']));
         result = { key: k, text: msg.value, m, ciphertext: c.value, recovered: back.value, recoveredText };
       } catch (err) {
         msg.setAttribute('aria-invalid', 'true');
+        msg.setAttribute('aria-describedby', 'ed-msg-help ed-msg-status');
         status.className = 'status bad';
         const m = err instanceof PlaintextRangeError ? err.message : (err as Error).message;
         status.replaceChildren(el('span', {}, ['⚠ ' + m]));
@@ -61,7 +63,7 @@ export function encryptDecryptPanel(showRoundTrip: (result: RoundTripResult | nu
 
   return el('section', { class: 'panel', id: 'encrypt' }, [
     el('h2', {}, ['3 · Encrypt & decrypt']),
-    el('p', { class: 'lede' }, [`Type a single line of up to ${MAX_MESSAGE_CHARACTERS} ASCII characters (codes 0–127), with no leading NUL (zero byte). The packed integer m must be smaller than n. Text that does not fit stays in the field and the calculation stops.`]),
+    el('p', { id: 'ed-msg-help', class: 'lede' }, [`Type a single line of up to ${MAX_MESSAGE_CHARACTERS} ASCII characters (codes 0–127), with no leading NUL (zero byte). The packed integer m must be smaller than n. Text that does not fit stays in the field and the calculation stops.`]),
     el('div', { class: 'controls' }, [
       el('div', { class: 'field' }, [el('label', { for: 'ed-msg' }, ['Message (short ASCII)']), msg]),
     ]),
