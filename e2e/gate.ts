@@ -203,8 +203,9 @@ async function expectChordsDrawn(page: Page, label: string): Promise<void> {
  * This is checked at RUNTIME rather than by grep because this lab builds its
  * DOM with `dom.ts`'s `el()` helper, which takes attributes as an object — a
  * `role: 'group'` sitting in a property bag next to nothing that says `<ul>`.
- * A markup regex structurally cannot see that. The page has one list, the
- * `.related-list` in the footer panel, and it is built exactly that way.
+ * A markup regex structurally cannot see that. The exhibit strip's `<ol>` is
+ * built exactly that way (`role: 'list'`); Further reading and Related demos,
+ * after `<main>`, carry `role="list"` in static markup.
  */
 async function expectListSemantics(page: Page, label: string): Promise<void> {
   const broken = await page.$$eval('ul[role], ol[role]', (els) =>
@@ -314,10 +315,13 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await assertSingleBanner(page);
 
   // Every panel is mounted by `src/main.ts`, so a navigation that resolves
-  // proves nothing. Seven sections, in curriculum order.
-  for (const id of ['overview', 'keygen', 'encrypt', 'roundtrip', 'sign', 'breaks', 'realworld', 'related']) {
+  // proves nothing. Seven sections, in curriculum order, then the Related demos
+  // block that replaced the old in-page Related demos panel (it now follows
+  // Further reading, after `<main>`).
+  for (const id of ['overview', 'keygen', 'encrypt', 'roundtrip', 'sign', 'breaks', 'realworld']) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
+  await expect(page.locator('nav.related-demos')).toBeVisible();
 
   // ── Section 2 defaults: a valid 16-bit key, generated during mount ────────
   await expect(page.locator('#kg-p')).toHaveValue('257');

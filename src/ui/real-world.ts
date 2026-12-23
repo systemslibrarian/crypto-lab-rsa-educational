@@ -89,7 +89,7 @@ export function realWorldPanel(): HTMLElement {
   }
 
   return el('section', { class: 'panel', id: 'realworld' }, [
-    el('h2', {}, ['6 · Why real RSA adds padding']),
+    el('h2', {}, ['7 · Why real RSA adds padding']),
     el('p', { class: 'lede' }, ['With the same key, raw RSA always encrypts the same message to the same ciphertext, revealing when messages match. RSA-OAEP uses a fresh random seed for each encryption, so repeated encryptions of the same message will usually differ. A random seed can repeat.']),
     el('p', { class: 'fine' }, ['The OAEP comparison uses “Hi” and a separate 2048-bit WebCrypto key with SHA-256. Changing the small textbook key changes only the textbook examples.']),
     el('p', { class: 'fine' }, [

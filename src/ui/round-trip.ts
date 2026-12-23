@@ -33,7 +33,7 @@ export function roundTripPanel(): { element: HTMLElement; show: (result: RoundTr
   }
 
   const element = el('section', { class: 'panel', id: 'roundtrip' }, [
-    el('h2', {}, ['3½ · The round trip, in one picture']),
+    el('h2', {}, ['4 · The round trip, in one picture']),
     el('p', { class: 'lede' }, [
       'This picture follows the message and key used in Encrypt & decrypt. ',
       'Encrypt with the ',

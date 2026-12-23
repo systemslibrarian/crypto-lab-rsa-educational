@@ -7,16 +7,18 @@ import { roundTripPanel } from './ui/round-trip';
 import { signVerifyPanel } from './ui/sign-verify';
 import { whatBreaksPanel } from './ui/what-breaks';
 import { realWorldPanel } from './ui/real-world';
-import { relatedPanel } from './ui/related';
+import { exhibitStrip, trackCurrentExhibit } from './ui/exhibit-strip';
 import { rsaChallengePanel } from './student-challenge';
 
 const app = document.getElementById('app');
 if (!app) throw new Error('#app mount point missing');
 
 const roundTrip = roundTripPanel();
+const strip = exhibitStrip();
 app.append(
   introHeader(),
   challengeCallout(),
+  strip,
   overviewPanel(),
   keygenPanel(),
   encryptDecryptPanel(roundTrip.show),
@@ -24,9 +26,9 @@ app.append(
   signVerifyPanel(),
   whatBreaksPanel(),
   realWorldPanel(),
-  relatedPanel(),
   rsaChallengePanel(),
 );
+trackCurrentExhibit(strip);
 
 const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
 function activateChallengeHash(): void {

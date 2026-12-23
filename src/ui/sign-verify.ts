@@ -45,7 +45,7 @@ export function signVerifyPanel(): HTMLElement {
   tamper.addEventListener('change', () => render());
 
   return el('section', { class: 'panel', id: 'sign' }, [
-    el('h2', {}, ['4 · Sign & verify']),
+    el('h2', {}, ['5 · Sign & verify']),
     el('p', { class: 'lede' }, ['Sign with the private key and check the result with the public key. Turn on “tamper” to compare the signed digest with the digest of altered text. The check fails if the digests differ. This small toy digest can collide.']),
     el('p', { class: 'fine' }, [
       'A production RSA signature authenticates a message without hiding it. ',

@@ -90,7 +90,7 @@ export function keygenPanel(): HTMLElement {
       if (err instanceof KeygenError) {
         kids.push(
           el('a', { class: 'status-link', href: '#breaks' }, [
-            '→ See exactly how a weak modulus falls in Section 5',
+            '→ See exactly how a weak modulus falls in Section 6',
           ]),
         );
       }

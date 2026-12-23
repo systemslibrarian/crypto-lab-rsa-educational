@@ -85,7 +85,7 @@ export function whatBreaksPanel(): HTMLElement {
   renderBig();
 
   return el('section', { class: 'panel', id: 'breaks' }, [
-    el('h2', {}, ['5 · What breaks at scale']),
+    el('h2', {}, ['6 · What breaks at scale']),
     el('p', { class: 'lede' }, ['The small-key card can measure a classroom example. The 2048-bit card displays a heuristic projection for a well-generated modulus.']),
     el('div', { class: 'scale-grid' }, [small, big]),
     el('p', { class: 'fine' }, ['A larger modulus addresses one class of risk. Key generation, secure encoding, protocol design and resistance to timing or power leakage are separate requirements. The small public exponent in the arithmetic trace does not by itself establish a mathematical break. This browser demo does not measure physical leakage.']),
