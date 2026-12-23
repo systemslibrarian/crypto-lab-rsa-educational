@@ -72,19 +72,6 @@ The opening lesson distinguishes modulus length from classical security strength
 
 [CEO Economy, “RSA explained” (10 December 2026)](https://ceoeconomy.com/article/rsa-encryption-explained-how-it-works-quantum-ai-threat) is linked as secondary background. The primary specifications govern the technical wording; the article's signature and TLS simplifications are not adopted. The capped Challenge bibliography remains separate.
 
-## Related Demos
-
-- [crypto-lab-rsa-forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/) — real RSA attacks: Håstad broadcast and a live Bleichenbacher PKCS#1 v1.5 padding oracle.
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM (FIPS 203), the post-quantum key encapsulation built to replace RSA key transport.
-- [crypto-lab-dilithium-seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/) — ML-DSA (FIPS 204), the post-quantum replacement for RSA/ECDSA signatures.
-- [crypto-lab-shor](https://systemslibrarian.github.io/crypto-lab-shor/) — Shor's algorithm, the quantum period-finding attack that factors RSA moduli.
-
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"Whether you eat or drink, or whatever you do, do all to the glory of God." — 1 Corinthians 10:31*
-
 ## Challenge
 
 Write a Python program that tells which of two messages was encrypted. In each
@@ -122,11 +109,37 @@ caught by the test that names it).
 
 ## Further reading
 
-These are the five capped primary sources used to check the exhibits and
-Challenge. The live page and Challenge notes render from the pinned data module.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-- **RSA construction.** R. L. Rivest, A. Shamir and L. Adleman, “A Method for Obtaining Digital Signatures and Public-Key Cryptosystems,” Massachusetts Institute of Technology, 1978; [doi:10.21236/ada606588](https://doi.org/10.21236/ada606588). Library ID CL10132.
-- **Factoring scale.** Shi Bai, Emmanuel Thomé and Paul Zimmermann, “Factorisation of RSA-704 with CADO-NFS,” IACR Cryptology ePrint Archive, Report 2012/369, 2012; [official IACR ePrint publication](https://eprint.iacr.org/2012/369) (no DOI). Library ID CL9728.
-- **Textbook RSA deployment failure.** Jeffrey Knockel, Thomas Ristenpart and Jedidiah Crandall, “When Textbook RSA is Used to Protect the Privacy of Hundreds of Millions of Users,” arXiv, 2018; [doi:10.48550/arxiv.1802.03367](https://doi.org/10.48550/arxiv.1802.03367). Library ID ARX-1802.03367v1.
-- **RSA and OAEP specification.** K. Moriarty (ed.), B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016; [doi:10.17487/rfc8017](https://doi.org/10.17487/rfc8017). Library ID CL18904.
-- **Physical leakage boundary.** Pierre-Alain Fouque, Sébastien Kunz-Jacques, Gwenaëlle Martinet, Frédéric Muller and Frédéric Valette, “Power Attack on Small RSA Public Exponent,” Lecture Notes in Computer Science, 2006, pp. 339–353; [doi:10.1007/11894063_27](https://doi.org/10.1007/11894063_27). Library ID CL13824.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **RSA construction, Challenge.** R. L. Rivest, A. Shamir and L. Adleman, “A Method for Obtaining Digital Signatures and Public-Key Cryptosystems,” Massachusetts Institute of Technology, 1978. [doi:10.21236/ada606588](https://doi.org/10.21236/ada606588). RSA construction: Sections V–VI introduce the public/private exponent construction and its encryption and signature uses. Challenge: The paper that introduced RSA. Its encryption needs only the public key, so anyone can run it, as your program does in this game.
+- **Textbook RSA and OAEP, Challenge.** Shafi Goldwasser and Silvio Micali, “Probabilistic Encryption,” Journal of Computer and System Sciences, vol. 28, no. 2, 1984, pp. 270–299. [doi:10.1016/0022-0000(84)90070-9](https://doi.org/10.1016/0022-0000(84)90070-9). Textbook RSA and OAEP: The paper that introduced probabilistic encryption and its goal: an adversary who knows the encryption method and sees a ciphertext learns nothing about the message. Textbook RSA cannot meet that goal because it is deterministic, which is why RSA-OAEP adds a random seed. Challenge: The game tests this goal with two messages you choose; under textbook RSA anyone can encrypt a guess and compare, as your program does.
+- **Textbook RSA and OAEP.** Dan Boneh, Antoine Joux and Phong Q. Nguyen, “Why Textbook ElGamal and RSA Encryption Are Insecure,” Advances in Cryptology – ASIACRYPT 2000, Lecture Notes in Computer Science, 2000, pp. 30–43. [doi:10.1007/3-540-44448-3_3](https://doi.org/10.1007/3-540-44448-3_3). Textbook RSA and OAEP: Shows that RSA and ElGamal used without preprocessing of the message are insecure: a short secret such as a session key can often be recovered from its ciphertext alone by a meet-in-the-middle search that uses the multiplicative property of the malleability demo in Why real RSA adds padding.
+- **Textbook RSA and OAEP.** Jeffrey Knockel, Thomas Ristenpart and Jedidiah Crandall, “When Textbook RSA is Used to Protect the Privacy of Hundreds of Millions of Users,” arXiv, 2018. [doi:10.48550/arxiv.1802.03367](https://doi.org/10.48550/arxiv.1802.03367). Textbook RSA and OAEP: The deployment case study shows how textbook RSA and a server-side response channel exposed a session key without factoring the modulus.
+- **Textbook RSA and OAEP, Challenge.** K. Moriarty (ed.), B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016. [doi:10.17487/rfc8017](https://doi.org/10.17487/rfc8017). Textbook RSA and OAEP: Sections 5 and 7 define the RSA primitives and RSAES-OAEP, including its encoding and parameter requirements. Challenge: The RSA standard. Its plain operation RSAEP is c = m^e mod n with no randomness, while the RSA-OAEP encryption steps draw a new random seed for every message. It also states the conditions under which RSA-OAEP is proven secure; one batch in this game cannot show that.
+- **Factoring scale.** Shi Bai, Emmanuel Thomé and Paul Zimmermann, “Factorisation of RSA-704 with CADO-NFS,” IACR Cryptology ePrint Archive, Report 2012/369, 2012. [Official source (no DOI)](https://eprint.iacr.org/2012/369). Factoring scale: Sections 1–2 report the RSA-704 computation and its stage-specific cost; compare that historical point with the explicitly heuristic model.
+- **Factoring scale.** Matúš Nemec, Marek Sýs, Petr Švenda, Dušan Klinec and Vashek Matyáš, “The Return of Coppersmith’s Attack: Practical Factorization of Widely Used RSA Moduli,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2017, pp. 1631–1648. [doi:10.1145/3133956.3133969](https://doi.org/10.1145/3133956.3133969). Factoring scale: A flaw in the way a widely used hardware library built its RSA primes made 1024- and 2048-bit moduli practical to factor from the public modulus alone, with an extension of Coppersmith’s method. Modulus length did not make those keys strong, as the 2048-bit card of What breaks at scale warns.
+- **Arithmetic and leakage boundary.** Pierre-Alain Fouque, Sébastien Kunz-Jacques, Gwenaëlle Martinet, Frédéric Muller and Frédéric Valette, “Power Attack on Small RSA Public Exponent,” Lecture Notes in Computer Science, 2006, pp. 339–353. [doi:10.1007/11894063_27](https://doi.org/10.1007/11894063_27). Arithmetic and leakage boundary: The attack model shows that a readable arithmetic trace is not evidence of resistance to physical power leakage.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page, this list and the Challenge card share `src/reading.json`; run `npm run reading:write` after editing it, and the build runs `npm run reading:check`. [docs/doi-verification.json](docs/doi-verification.json) records the bibliographic check of every DOI.
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [RSA Forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/)
+- [Factor Forge](https://systemslibrarian.github.io/crypto-lab-factor-forge/)
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+- [Shor](https://systemslibrarian.github.io/crypto-lab-shor/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"Whether you eat or drink, or whatever you do, do all to the glory of God." — 1 Corinthians 10:31*

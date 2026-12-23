@@ -144,6 +144,38 @@
 </script>
     <main id="app"></main>
     <script type="module" src="/src/main.ts"></script>
+    <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>RSA construction, Challenge.</strong> R. L. Rivest, A. Shamir and L. Adleman, “A Method for Obtaining Digital Signatures and Public-Key Cryptosystems,” Massachusetts Institute of Technology, 1978. <a href="https://doi.org/10.21236/ada606588" target="_blank" rel="noopener noreferrer">doi:10.21236/ada606588</a>. RSA construction: Sections V–VI introduce the public/private exponent construction and its encryption and signature uses. Challenge: The paper that introduced RSA. Its encryption needs only the public key, so anyone can run it, as your program does in this game.</li>
+      <li><strong>Textbook RSA and OAEP, Challenge.</strong> Shafi Goldwasser and Silvio Micali, “Probabilistic Encryption,” Journal of Computer and System Sciences, vol. 28, no. 2, 1984, pp. 270–299. <a href="https://doi.org/10.1016/0022-0000(84)90070-9" target="_blank" rel="noopener noreferrer">doi:10.1016/0022-0000(84)90070-9</a>. Textbook RSA and OAEP: The paper that introduced probabilistic encryption and its goal: an adversary who knows the encryption method and sees a ciphertext learns nothing about the message. Textbook RSA cannot meet that goal because it is deterministic, which is why RSA-OAEP adds a random seed. Challenge: The game tests this goal with two messages you choose; under textbook RSA anyone can encrypt a guess and compare, as your program does.</li>
+      <li><strong>Textbook RSA and OAEP.</strong> Dan Boneh, Antoine Joux and Phong Q. Nguyen, “Why Textbook ElGamal and RSA Encryption Are Insecure,” Advances in Cryptology – ASIACRYPT 2000, Lecture Notes in Computer Science, 2000, pp. 30–43. <a href="https://doi.org/10.1007/3-540-44448-3_3" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-44448-3_3</a>. Textbook RSA and OAEP: Shows that RSA and ElGamal used without preprocessing of the message are insecure: a short secret such as a session key can often be recovered from its ciphertext alone by a meet-in-the-middle search that uses the multiplicative property of the malleability demo in Why real RSA adds padding.</li>
+      <li><strong>Textbook RSA and OAEP.</strong> Jeffrey Knockel, Thomas Ristenpart and Jedidiah Crandall, “When Textbook RSA is Used to Protect the Privacy of Hundreds of Millions of Users,” arXiv, 2018. <a href="https://doi.org/10.48550/arxiv.1802.03367" target="_blank" rel="noopener noreferrer">doi:10.48550/arxiv.1802.03367</a>. Textbook RSA and OAEP: The deployment case study shows how textbook RSA and a server-side response channel exposed a session key without factoring the modulus.</li>
+      <li><strong>Textbook RSA and OAEP, Challenge.</strong> K. Moriarty (ed.), B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016. <a href="https://doi.org/10.17487/rfc8017" target="_blank" rel="noopener noreferrer">doi:10.17487/rfc8017</a>. Textbook RSA and OAEP: Sections 5 and 7 define the RSA primitives and RSAES-OAEP, including its encoding and parameter requirements. Challenge: The RSA standard. Its plain operation RSAEP is c = m^e mod n with no randomness, while the RSA-OAEP encryption steps draw a new random seed for every message. It also states the conditions under which RSA-OAEP is proven secure; one batch in this game cannot show that.</li>
+      <li><strong>Factoring scale.</strong> Shi Bai, Emmanuel Thomé and Paul Zimmermann, “Factorisation of RSA-704 with CADO-NFS,” IACR Cryptology ePrint Archive, Report 2012/369, 2012. <a href="https://eprint.iacr.org/2012/369" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Factoring scale: Sections 1–2 report the RSA-704 computation and its stage-specific cost; compare that historical point with the explicitly heuristic model.</li>
+      <li><strong>Factoring scale.</strong> Matúš Nemec, Marek Sýs, Petr Švenda, Dušan Klinec and Vashek Matyáš, “The Return of Coppersmith’s Attack: Practical Factorization of Widely Used RSA Moduli,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2017, pp. 1631–1648. <a href="https://doi.org/10.1145/3133956.3133969" target="_blank" rel="noopener noreferrer">doi:10.1145/3133956.3133969</a>. Factoring scale: A flaw in the way a widely used hardware library built its RSA primes made 1024- and 2048-bit moduli practical to factor from the public modulus alone, with an extension of Coppersmith’s method. Modulus length did not make those keys strong, as the 2048-bit card of What breaks at scale warns.</li>
+      <li><strong>Arithmetic and leakage boundary.</strong> Pierre-Alain Fouque, Sébastien Kunz-Jacques, Gwenaëlle Martinet, Frédéric Muller and Frédéric Valette, “Power Attack on Small RSA Public Exponent,” Lecture Notes in Computer Science, 2006, pp. 339–353. <a href="https://doi.org/10.1007/11894063_27" target="_blank" rel="noopener noreferrer">doi:10.1007/11894063_27</a>. Arithmetic and leakage boundary: The attack model shows that a readable arithmetic trace is not evidence of resistance to physical power leakage.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/">RSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-factor-forge/">Factor Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">Kyber Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/">Dilithium Seal</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shor/">Shor</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
     <footer class="scripture-footer">
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>

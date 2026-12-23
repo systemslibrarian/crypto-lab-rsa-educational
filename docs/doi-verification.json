@@ -1,0 +1,132 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex, and its title, year and first author match the Master Catalog row (differences are explained per record). The three papers added on 2026-12-23 (Goldwasser and Micali 1984, Boneh, Joux and Nguyen 2000, Nemec et al. 2017) were also read against their OpenAlex abstracts or, where OpenAlex has none, its full-text index. The one entry without a DOI (Bai, Thomé and Zimmermann 2012) links its official IACR ePrint page. No change to cryptographic code, the Challenge game or research claims.",
+  "records": [
+    {
+      "doi": "10.21236/ada606588",
+      "title": "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems",
+      "authors": [
+        "Ronald L. Rivest",
+        "Adi Shamir",
+        "Leonard M. Adleman"
+      ],
+      "year": 1978,
+      "venue": "Defense Technical Information Center (DTIC)",
+      "catalogId": "CL10132",
+      "catalogNote": "The catalog row gives Communications of the ACM as the venue; this DOI is the 1978 MIT technical report (DTIC), which the citation names. Title and authors match.",
+      "citation": "R. L. Rivest, A. Shamir and L. Adleman, “A Method for Obtaining Digital Signatures and Public-Key Cryptosystems,” Massachusetts Institute of Technology, 1978.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.21236/ada606588",
+      "openalexId": "https://openalex.org/W4248305857"
+    },
+    {
+      "doi": "10.1016/0022-0000(84)90070-9",
+      "title": "Probabilistic encryption",
+      "authors": [
+        "Shafi Goldwasser",
+        "Silvio Micali"
+      ],
+      "year": 1984,
+      "venue": "Journal of Computer and System Sciences",
+      "pages": "270-299",
+      "catalogId": "CL18657",
+      "citation": "Shafi Goldwasser and Silvio Micali, “Probabilistic Encryption,” Journal of Computer and System Sciences, vol. 28, no. 2, 1984, pp. 270–299.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1016/0022-0000(84)90070-9",
+      "openalexId": "https://openalex.org/W4210300416",
+      "noteCheck": "OpenAlex has no abstract for this DOI. The note keeps to the title and to terms OpenAlex finds in the full text (probabilistic, polynomial security, quadratic residuosity), and to the abstract of the authors' preliminary version (STOC 1982, doi:10.1145/800070.802212): an adversary who knows the encryption algorithm and is given the ciphertext cannot obtain any information about the cleartext."
+    },
+    {
+      "doi": "10.1007/3-540-44448-3_3",
+      "title": "Why Textbook ElGamal and RSA Encryption Are Insecure",
+      "authors": [
+        "Dan Boneh",
+        "Antoine Joux",
+        "Phong Q. Nguyễn"
+      ],
+      "year": 2000,
+      "venue": "Lecture notes in computer science",
+      "pages": "30-43",
+      "catalogId": "CL17009",
+      "citation": "Dan Boneh, Antoine Joux and Phong Q. Nguyen, “Why Textbook ElGamal and RSA Encryption Are Insecure,” Advances in Cryptology – ASIACRYPT 2000, Lecture Notes in Computer Science, 2000, pp. 30–43.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44448-3_3",
+      "openalexId": "https://openalex.org/W1525812338",
+      "noteCheck": "OpenAlex has no abstract for this DOI. The note keeps to the title and to terms OpenAlex finds in the full text (textbook RSA, preprocessing, meet-in-the-middle, multiplicative, session key, ciphertext only)."
+    },
+    {
+      "doi": "10.48550/arxiv.1802.03367",
+      "title": "When Textbook RSA is Used to Protect the Privacy of Hundreds of Millions of Users",
+      "authors": [
+        "Jeffrey Knockel",
+        "Thomas Ristenpart",
+        "Jedidiah R. Crandall"
+      ],
+      "year": 2018,
+      "venue": "arXiv",
+      "catalogId": "ARX-1802.03367v1",
+      "catalogNote": "An arXiv preprint; OpenAlex lists no published version.",
+      "citation": "Jeffrey Knockel, Thomas Ristenpart and Jedidiah Crandall, “When Textbook RSA is Used to Protect the Privacy of Hundreds of Millions of Users,” arXiv, 2018.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.48550/arxiv.1802.03367",
+      "openalexId": "https://openalex.org/W2786903184"
+    },
+    {
+      "doi": "10.17487/rfc8017",
+      "title": "PKCS #1: RSA Cryptography Specifications Version 2.2",
+      "authors": [
+        "Burton S. Kaliski",
+        "Jakob Jönsson",
+        "A. Rusch"
+      ],
+      "year": 2016,
+      "catalogId": "CL18904",
+      "catalogNote": "OpenAlex lists Kaliski, Jonsson and Rusch; the RFC names K. Moriarty as editor, as the catalog row and the citation do.",
+      "citation": "K. Moriarty (ed.), B. Kaliski, J. Jonsson and A. Rusch, “PKCS #1: RSA Cryptography Specifications Version 2.2,” RFC 8017, 2016.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/rfc8017",
+      "openalexId": "https://openalex.org/W4230238643"
+    },
+    {
+      "doi": "10.1145/3133956.3133969",
+      "title": "The Return of Coppersmith's Attack: Practical Factorization of Widely Used RSA Moduli",
+      "authors": [
+        "Matúš Nemec",
+        "Marek Sýs",
+        "Petr Švenda",
+        "Dušan Klinec",
+        "Vashek Matyáš"
+      ],
+      "year": 2017,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "1631-1648",
+      "catalogId": "CL12137",
+      "catalogNote": "The catalog title omits the subtitle that OpenAlex gives; the citation uses the full title.",
+      "citation": "Matúš Nemec, Marek Sýs, Petr Švenda, Dušan Klinec and Vashek Matyáš, “The Return of Coppersmith’s Attack: Practical Factorization of Widely Used RSA Moduli,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2017, pp. 1631–1648.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3133956.3133969",
+      "openalexId": "https://openalex.org/W2766724343",
+      "noteCheck": "Checked against the OpenAlex abstract: a flaw in prime construction in a widely used hardware library; practical factorization of 1024- and 2048-bit keys from the public modulus alone; an extension of Coppersmith's attack."
+    },
+    {
+      "doi": "10.1007/11894063_27",
+      "title": "Power Attack on Small RSA Public Exponent",
+      "authors": [
+        "Pierre-Alain Fouque",
+        "Sébastien Kunz-Jacques",
+        "Gwenaëlle Martinet",
+        "Frédéric Muller",
+        "Frédéric Valette"
+      ],
+      "year": 2006,
+      "venue": "Lecture notes in computer science",
+      "pages": "339-353",
+      "catalogId": "CL13824",
+      "citation": "Pierre-Alain Fouque, Sébastien Kunz-Jacques, Gwenaëlle Martinet, Frédéric Muller and Frédéric Valette, “Power Attack on Small RSA Public Exponent,” Lecture Notes in Computer Science, 2006, pp. 339–353.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/11894063_27",
+      "openalexId": "https://openalex.org/W1495728876",
+      "noteCheck": "OpenAlex has no abstract for this DOI; the note was not changed in this pass."
+    }
+  ]
+}

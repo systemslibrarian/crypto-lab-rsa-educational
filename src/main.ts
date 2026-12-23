@@ -9,7 +9,6 @@ import { whatBreaksPanel } from './ui/what-breaks';
 import { realWorldPanel } from './ui/real-world';
 import { relatedPanel } from './ui/related';
 import { rsaChallengePanel } from './student-challenge';
-import { readingSectionMarkup } from './reading';
 
 const app = document.getElementById('app');
 if (!app) throw new Error('#app mount point missing');
@@ -28,13 +27,6 @@ app.append(
   relatedPanel(),
   rsaChallengePanel(),
 );
-
-const reading = document.createElement('section');
-reading.id = 'lecture-reading';
-reading.className = 'lecture-reading';
-reading.setAttribute('aria-labelledby', 'lecture-reading-title');
-reading.innerHTML = readingSectionMarkup();
-app.after(reading);
 
 const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
 function activateChallengeHash(): void {

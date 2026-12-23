@@ -1,9 +1,38 @@
 import {
   mountStudentWorkspace,
   type StudentExercise,
+  type StudentExerciseCard,
 } from 'crypto-lab-hidden-bit/experiments';
 import { createRsaChallenge, ENCRYPT_LIMIT, MAX_MESSAGE_CHARS, type RsaMode } from './rsa/ind-challenge';
-import { withReading } from './reading';
+import reading from './reading.json';
+
+interface ReadingRecord {
+  readonly citation: string;
+  readonly doi: string | null;
+  readonly note: string;
+}
+
+/** The two sources of the Challenge card, from src/reading.json, the one place the Further reading list is kept. */
+export const CHALLENGE_SOURCES = [
+  { doi: '10.21236/ada606588', label: 'Rivest, Shamir and Adleman (1978), via its DOI' },
+  { doi: '10.17487/rfc8017', label: 'Moriarty et al. (RFC 8017), via its DOI' },
+] as const;
+
+/** The card cites each source with its citation and the Challenge part of its note in src/reading.json. */
+function withChallengeReading(card: StudentExerciseCard): StudentExerciseCard {
+  const records = reading as readonly ReadingRecord[];
+  const marker = 'Challenge: ';
+  const notes: string[] = [];
+  const links: { href: string; label: string }[] = [];
+  for (const source of CHALLENGE_SOURCES) {
+    const record = records.find((entry) => entry.doi === source.doi);
+    const at = record?.note.indexOf(marker) ?? -1;
+    if (!record || at < 0) throw new Error('src/reading.json is missing a Challenge note for a Challenge source.');
+    notes.push(`Read: ${record.citation} ${record.note.slice(at + marker.length)}`);
+    links.push({ href: `https://doi.org/${source.doi}`, label: source.label });
+  }
+  return { ...card, notes: [...(card.notes ?? []), ...notes], links: [...(card.links ?? []), ...links] };
+}
 
 /** The worked attack: encrypt m0 yourself and compare. Same text as python/solutions/reencrypt.py. */
 export const PYTHON_REENCRYPT_ATTACK = `def adversary(oracle) -> int:
@@ -79,7 +108,7 @@ function exercise(text: ExerciseText): StudentExercise<0 | 1> {
       explanation:
         'Success rate: the percentage of games in which your program named the encrypted message. Signed advantage = 2 × success rate − 1: 0 means no better than guessing, 1 means always right. The interval is the Wilson 95% interval for the success rate, written as an advantage.',
     },
-    card: withReading('challenge', {
+    card: withChallengeReading({
       construction: text.label,
       game: 'You send two different messages m0 and m1. The game picks a secret bit b at random and gives you the encryption of m_b. You answer b: 0 or 1.',
       budget:
