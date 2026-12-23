@@ -1,11 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fixtures from '../../python/fixtures/vectors.json';
+import refusals from '../../python/fixtures/refusals.json';
 import { modexp } from './bigint-math';
 import { encodeMessage } from './textbook';
 import {
   createRsaChallenge,
   encryptHex,
   ENCRYPT_LIMIT,
+  MAX_MESSAGE_CHARS,
   parseMessage,
   type RsaMode,
   type RsaPlatform,
@@ -115,9 +117,13 @@ describe('IND-CPA challenger', () => {
 
   it('refuses malformed challenges with exact messages, once only, and failures are fatal', async () => {
     const cases: [unknown, string][] = [
-      [null, 'challenge expects [m0, m1].'],
+      [null, 'challenge expects one pair of messages: oracle.challenge((m0, m1)).'],
+      [[bytes('A')], 'challenge expects one pair of messages: oracle.challenge((m0, m1)).'],
+      [[bytes('A'), bytes('B'), bytes('C')], 'challenge expects one pair of messages: oracle.challenge((m0, m1)).'],
       [[bytes('A'), bytes('A')], 'm0 and m1 must differ.'],
       [[bytes('A'), bytes('TOOLONG')], 'm1 must be 1 to 3 printable ASCII bytes.'],
+      [[bytes('TOOLONG'), bytes('A')], 'm0 must be 1 to 3 printable ASCII bytes.'],
+      [['A', bytes('B')], 'm0 must be bytes.'],
     ];
     for (const [argument, message] of cases) {
       const game = await createRsaChallenge('textbook', bitByte(0));
@@ -127,8 +133,60 @@ describe('IND-CPA challenger', () => {
     const game = await createRsaChallenge('textbook', bitByte(0));
     await game.oracles.challenge([bytes('A'), bytes('B')]);
     await expect(game.oracles.challenge([bytes('A'), bytes('B')])).rejects.toThrow('This game encrypts one challenge.');
-    const invalidKey = await createRsaChallenge('textbook', bitByte(0));
-    await expect(invalidKey.oracles.public_key(1)).rejects.toThrow('Call public_key(null).');
+  });
+
+  it('public_key takes no argument: oracle.public_key() and oracle.public_key(None) both work', async () => {
+    const game = await createRsaChallenge('textbook', bitByte(0));
+    // A refusal becomes its message text here, so that it fails the assertion below.
+    const key = await game.oracles.public_key([]).then((value) => value, (error: Error) => error.message);
+    expect(Object.keys(key as object)).toEqual(['n', 'e']);
+    expect(await game.oracles.public_key(null)).toEqual(key);
+    for (const bad of [1, 0, [null], 'n', bytes('A')]) {
+      const invalid = await createRsaChallenge('textbook', bitByte(0));
+      await expect(invalid.oracles.public_key(bad)).rejects.toThrow('public_key takes no argument: call oracle.public_key().');
+      await expect(invalid.oracles.encrypt(bytes('A'))).rejects.toThrow('public_key takes no argument');
+    }
+  });
+
+  it('encrypt refuses anything but 1 to 3 printable ASCII bytes, and the refusal ends the game', async () => {
+    for (const [argument, message] of [
+      ['YES', 'The message must be bytes.'],
+      [[89, 69, 83], 'The message must be bytes.'],
+      [[], 'The message must be bytes.'],
+      [bytes('ABCD'), `The message must be 1 to ${MAX_MESSAGE_CHARS} printable ASCII bytes.`],
+      [Uint8Array.of(0x0a), `The message must be 1 to ${MAX_MESSAGE_CHARS} printable ASCII bytes.`],
+    ] as const) {
+      const game = await createRsaChallenge('textbook', bitByte(0));
+      await expect(game.oracles.encrypt(argument)).rejects.toThrow(message);
+      await expect(game.oracles.challenge([bytes('A'), bytes('B')])).rejects.toThrow(message);
+    }
+    for (const length of [1, MAX_MESSAGE_CHARS]) {
+      const game = await createRsaChallenge('textbook', bitByte(0));
+      expect(await game.oracles.encrypt(new Uint8Array(length).fill(0x7e))).toMatch(/^[0-9a-f]{8}$/);
+    }
+  });
+
+  it('refuses each case with the same text as the Python kit', async () => {
+    const A = bytes('A');
+    const cases: Record<string, (oracles: Record<string, (argument: unknown) => Promise<unknown>>) => Promise<unknown>> = {
+      public_key_argument: (o) => o.public_key!(1),
+      challenge_shape: (o) => o.challenge!(A),
+      m0_type: (o) => o.challenge!([[65], bytes('B')]),
+      m0_length: (o) => o.challenge!([bytes('ABCD'), bytes('B')]),
+      m1_printable: (o) => o.challenge!([A, bytes('\n')]),
+      equal_messages: (o) => o.challenge!([A, A]),
+      second_challenge: async (o) => { await o.challenge!([A, bytes('B')]); return o.challenge!([A, bytes('C')]); },
+      encrypt_type: (o) => o.encrypt!('A'),
+      encrypt_length: (o) => o.encrypt!(bytes('')),
+      encrypt_limit: async (o) => { for (let i = 0; i <= ENCRYPT_LIMIT; i += 1) await o.encrypt!(A); },
+    };
+    expect(Object.keys(cases).sort()).toEqual(Object.keys(refusals.cases).filter((name) => name !== 'answer').sort());
+    for (const [name, call] of Object.entries(cases)) {
+      const game = await createRsaChallenge('textbook', bitByte(0));
+      await expect(call(game.oracles), name).rejects.toThrow(refusals.cases[name as keyof typeof refusals.cases]);
+    }
+    const game = await createRsaChallenge('textbook', bitByte(0));
+    expect(() => game.parseResult(2)).toThrow(refusals.cases.answer);
   });
 
   it(`allows at most ${ENCRYPT_LIMIT} encrypt calls`, async () => {
@@ -189,5 +247,70 @@ describe('worked program', () => {
       if ((await game.finish(game.parseResult(guess))).won) winsCount += 1;
     }
     expect(winsCount).toBe(ones);
+  });
+});
+
+describe('fresh secrets and the scored record', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('draws the secret bit from crypto.getRandomValues when no test platform is given', async () => {
+    for (const byte of [0x40, 0x41]) {
+      // Only the first draw (the bit) is fixed; the key generator keeps its real random source.
+      const spy = vi.spyOn(globalThis.crypto, 'getRandomValues').mockImplementationOnce(<T extends ArrayBufferView | null>(array: T): T => {
+        if (array instanceof Uint8Array) array.fill(byte);
+        return array;
+      });
+      const game = await createRsaChallenge('textbook');
+      expect(spy).toHaveBeenCalled();
+      spy.mockRestore();
+      const { n, e } = await publicKey(game);
+      const modulus = BigInt(`0x${n}`);
+      const { ciphertext } = (await game.oracles.challenge([bytes('YES'), bytes('NO')])) as { ciphertext: string };
+      const expected = modexp(encodeMessage(byte & 1 ? 'NO' : 'YES', modulus), BigInt(`0x${e}`), modulus);
+      expect(BigInt(`0x${ciphertext}`)).toBe(expected);
+    }
+  });
+
+  it('every game has a new key', async () => {
+    for (const mode of ['textbook', 'oaep'] as const) {
+      const moduli = new Set<string>();
+      for (let index = 0; index < 4; index += 1) {
+        const game = await createRsaChallenge(mode, bitByte(0));
+        moduli.add((await publicKey(game)).n!);
+      }
+      // Two 16-bit primes: a repeated textbook key has probability below one in a million here.
+      expect(moduli.size, mode).toBe(4);
+    }
+  });
+
+  it('a textbook key is two 16-bit primes, so every message is smaller than n', async () => {
+    for (let index = 0; index < 20; index += 1) {
+      const game = await createRsaChallenge('textbook', bitByte(0));
+      const { n, e } = await publicKey(game);
+      expect(n).toMatch(/^[0-9a-f]{8}$/);
+      expect(e).toBe('00010001');
+      expect(BigInt(`0x${n}`)).toBeGreaterThanOrEqual(1n << 30n);
+    }
+  });
+
+  it('the result names the answer, the encrypted message and both worlds correctly', async () => {
+    for (const [bit, guess] of [[0, 0], [0, 1], [1, 0], [1, 1]] as const) {
+      const game = await createRsaChallenge('textbook', bitByte(bit));
+      await game.oracles.encrypt(bytes('A'));
+      await game.oracles.encrypt(bytes('B'));
+      await game.oracles.challenge([bytes('YES'), bytes('NO')]);
+      const result = await game.finish(guess);
+      expect(result.won).toBe(bit === guess);
+      expect(result.title).toBe(bit === guess ? 'Correct guess' : 'Incorrect guess');
+      expect(result.detail).toBe(`You answered ${guess} (m${guess}). The game encrypted m${bit}.`);
+      expect(result.distinguishing).toEqual({ bit, guess });
+      expect(result.record).toEqual({ construction: 'textbook' });
+      expect(result.queries!.map((query) => [query.method, query.input])).toEqual([
+        ['challenge', 'm0="YES" m1="NO"'],
+        ['encrypt', '2 calls'],
+      ]);
+    }
   });
 });

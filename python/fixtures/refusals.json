@@ -1,0 +1,16 @@
+{
+  "source": "The refusal texts of the Challenge game. src/rsa/ind-challenge.test.ts (the page) and python/tests/test_kit.py (the kit) both check that their game refuses each case with exactly this text.",
+  "cases": {
+    "public_key_argument": "public_key takes no argument: call oracle.public_key().",
+    "challenge_shape": "challenge expects one pair of messages: oracle.challenge((m0, m1)).",
+    "m0_type": "m0 must be bytes.",
+    "m0_length": "m0 must be 1 to 3 printable ASCII bytes.",
+    "m1_printable": "m1 must be 1 to 3 printable ASCII bytes.",
+    "equal_messages": "m0 and m1 must differ.",
+    "second_challenge": "This game encrypts one challenge.",
+    "encrypt_type": "The message must be bytes.",
+    "encrypt_length": "The message must be 1 to 3 printable ASCII bytes.",
+    "encrypt_limit": "This game allows at most 16 encrypt calls.",
+    "answer": "Return exactly 0 (m0 was encrypted) or 1 (m1 was encrypted)."
+  }
+}

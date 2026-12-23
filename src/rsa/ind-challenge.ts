@@ -108,7 +108,10 @@ export async function createRsaChallenge(mode: RsaMode, platform: RsaPlatform = 
     oracles: Object.freeze({
       public_key: async (arg: unknown) => {
         checkOpen();
-        if (arg !== null) return fail(new TypeError('Call public_key(null).'));
+        // Python: oracle.public_key() arrives as [] and oracle.public_key(None) as null.
+        if (arg !== null && !(Array.isArray(arg) && arg.length === 0)) {
+          return fail(new TypeError('public_key takes no argument: call oracle.public_key().'));
+        }
         return keys.publicKey;
       },
       encrypt: async (arg: unknown) => {
@@ -128,7 +131,7 @@ export async function createRsaChallenge(mode: RsaMode, platform: RsaPlatform = 
         let m0: string;
         let m1: string;
         try {
-          if (!Array.isArray(arg) || arg.length !== 2) throw new TypeError('challenge expects [m0, m1].');
+          if (!Array.isArray(arg) || arg.length !== 2) throw new TypeError('challenge expects one pair of messages: oracle.challenge((m0, m1)).');
           m0 = parseMessage(arg[0], 'm0');
           m1 = parseMessage(arg[1], 'm1');
           if (m0 === m1) throw new RangeError('m0 and m1 must differ.');
@@ -155,7 +158,7 @@ export async function createRsaChallenge(mode: RsaMode, platform: RsaPlatform = 
       return {
         won: guess === bit,
         title: guess === bit ? 'Correct guess' : 'Incorrect guess',
-        detail: `Your guess was ${guess}; the challenger encrypted m${bit}.`,
+        detail: `You answered ${guess} (m${guess}). The game encrypted m${bit}.`,
         queries: transcript.map((q) => ({ ...q })),
         distinguishing: { bit, guess },
         record: { construction: mode },

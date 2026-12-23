@@ -1,12 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { boot, NARROW, scan } from './gate';
 
-const SOLUTION = `def adversary(oracle) -> int:
-    pair = (b"YES", b"NO")
-    challenge = oracle.challenge(pair)
-    mine = oracle.encrypt(pair[0])
-    return 0 if challenge["ciphertext"] == mine else 1
-`;
+// The worked attack is the kit's solution file, word for word (src/python-kit.test.ts checks that).
+const SOLUTION = readFileSync('python/solutions/reencrypt.py', 'utf8');
 
 async function enter(page: Page): Promise<void> {
   await boot(page, 'dark');
@@ -128,6 +125,16 @@ test.describe('Python Challenge', () => {
         'm0 and m1 must differ',
       ],
       ["def adversary(oracle) -> int:\n    raise ValueError('student boom')\n", 'student boom'],
+      ['def adversary(oracle) -> int:\n    oracle.public_key(1)\n    return 0\n', 'public_key takes no argument: call oracle.public_key().'],
+      [
+        'def adversary(oracle) -> int:\n    for _ in range(17):\n        oracle.encrypt(b"A")\n    return 0\n',
+        'This game allows at most 16 encrypt calls.',
+      ],
+      [
+        'def adversary(oracle) -> int:\n    oracle.challenge((b"YES", b"NO"))\n    try:\n        oracle.challenge((b"YES", b"NO"))\n    except Exception:\n        pass\n    return 0\n',
+        'This game encrypts one challenge.',
+      ],
+      ['def adversary(oracle) -> int:\n    oracle.challenge((b"A", b"TOOLONG"))\n    return 0\n', 'm1 must be 1 to 3 printable ASCII bytes.'],
     ] as const) {
       await page.locator('#student-code').fill(source);
       await page.locator('#student-run').click();
@@ -148,6 +155,35 @@ test.describe('Python Challenge', () => {
     );
     await page.locator('#student-share').click();
     await expect(page.locator('#student-share-status')).toContainText('too long to share as a link');
+  });
+
+  test('the page accepts what the kit accepts: True, two arguments, bytearray and public_key()', async ({ page }) => {
+    // python/tests/test_kit.py (PageConversion) checks the same programs in the kit.
+    await enter(page);
+    await select(page, 'rsa-textbook');
+    await page.locator('#student-code').fill(
+      [
+        'def adversary(oracle) -> int:',
+        '    assert oracle.public_key() == oracle.public_key(None)',
+        '    c = oracle.challenge(bytearray(b"YES"), b"NO")["ciphertext"]',
+        '    return c != oracle.encrypt(bytearray(b"YES"))',
+        '',
+      ].join('\n'),
+    );
+    expect(await runBatch(page, 10)).toBe(10);
+    await expect(page.locator('#student-errors')).toHaveText('0');
+  });
+
+  test('the card asks for a prediction and keeps the answer in the solution', async ({ page }) => {
+    await enter(page);
+    for (const id of ['rsa-textbook', 'rsa-oaep']) {
+      await select(page, id);
+      const predict = page.locator('.student-card-facts div').filter({ hasText: 'Predict before you run' }).locator('dd');
+      await expect(predict).toHaveText(/\?$/);
+      const card = (await page.locator('#challenge').innerText()).split('Your Python adversary')[0]!;
+      expect(card).not.toContain('100%');
+      expect(card).not.toContain('About 50%');
+    }
   });
 
   test('runtime-load failure names the cause, links the kit, and recovers', async ({ page }) => {

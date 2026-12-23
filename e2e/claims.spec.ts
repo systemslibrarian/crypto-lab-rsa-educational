@@ -89,14 +89,15 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test('the OAEP control separates its expected rate from a finite batch score', async ({ page }) => {
   const challenge = page.locator('#challenge');
-  await expect(challenge).toContainText('The score is the fraction of correct answers in this run');
+  await expect(challenge).toContainText('Your score is the percentage of games in which your program named the right message.');
+  await expect(challenge).toContainText('a short batch can end a little above or below 50%');
   await challenge.locator('#student-exercise').selectOption('rsa-oaep');
   const note = challenge.getByText('Show solution: worked attack and its prediction', { exact: true });
   await note.press('Enter');
   await expect(note).toBeFocused();
   await expect(challenge.locator('#student-reference-values')).toBeVisible();
-  await expect(challenge.locator('#student-reference-values')).toContainText('Expected success is approximately 1/2');
-  await expect(challenge.locator('#student-reference-values')).toContainText('finite batches can finish above or below 1/2.');
+  await expect(challenge.locator('#student-reference-values')).toContainText('About 50% (signed advantage about 0).');
+  await expect(challenge.locator('#student-reference-values')).toContainText('A batch of 20 games usually ends between 30% and 70%.');
   const scan = await new AxeBuilder({ page }).include('#student-reference')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);

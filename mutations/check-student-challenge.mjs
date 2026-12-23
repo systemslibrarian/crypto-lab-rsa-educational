@@ -39,6 +39,17 @@ const owners = {
   "scored with a query outstanding": "rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
   "game stays open after finish": "rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
   "invalid answer coerced": "rejects a result while a query is outstanding, closes after finish, and accepts only 0 or 1",
+  "public_key argument ignored": "public_key takes no argument: oracle.public_key() and oracle.public_key(None) both work",
+  "public_key() refused": "public_key takes no argument: oracle.public_key() and oracle.public_key(None) both work",
+  "challenge with three messages accepted": "refuses malformed challenges with exact messages, once only, and failures are fatal",
+  "m0 not checked": "refuses malformed challenges with exact messages, once only, and failures are fatal",
+  "encrypt message not checked": "encrypt refuses anything but 1 to 3 printable ASCII bytes, and the refusal ends the game",
+  "coin not from crypto randomness": "draws the secret bit from crypto.getRandomValues when no test platform is given",
+  "fixed textbook key": "every game has a new key",
+  "reused OAEP key": "every game has a new key",
+  "world record swapped": "the result names the answer, the encrypted message and both worlds correctly",
+  "result detail names the guess": "the result names the answer, the encrypted message and both worlds correctly",
+  "result titles swapped": "the result names the answer, the encrypted message and both worlds correctly",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -58,6 +69,17 @@ const mutations = [
   ["scored with a query outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
   ["invalid answer coerced", [[C, "if (answer !== 0 && answer !== 1) return fail(new TypeError('Return exactly 0 (m0 was encrypted) or 1 (m1 was encrypted).'));", "if (answer !== 0 && answer !== 1) return 0;"]]],
+  ["public_key argument ignored", [[C, "if (arg !== null && !(Array.isArray(arg) && arg.length === 0)) {", "if (arg === undefined) {"]]],
+  ["public_key() refused", [[C, "if (arg !== null && !(Array.isArray(arg) && arg.length === 0)) {", "if (arg !== null) {"]]],
+  ["challenge with three messages accepted", [[C, "if (!Array.isArray(arg) || arg.length !== 2) throw", "if (!Array.isArray(arg) || arg.length < 2) throw"]]],
+  ["m0 not checked", [[C, "m0 = parseMessage(arg[0], 'm0');", "m0 = String(arg[0]);"]]],
+  ["encrypt message not checked", [[C, "message = parseMessage(arg, 'The message');", "message = String(arg);"]]],
+  ["coin not from crypto randomness", [[C, "randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n))", "randomBytes: (n) => new Uint8Array(n)"]]],
+  ["fixed textbook key", [[C, "platform.textbookPublicKey ?? randomKeypair(16).pub", "platform.textbookPublicKey ?? { ...randomKeypair(16).pub, n: 4292870399n, e: 65537n }"]]],
+  ["reused OAEP key", [[C, "const oaep = await generateOaepKey();", "const oaep = await ((globalThis as unknown as { rsaKey?: Promise<OaepKey> }).rsaKey ??= generateOaepKey());"]]],
+  ["world record swapped", [[C, "distinguishing: { bit, guess },", "distinguishing: { bit: guess, guess },"]]],
+  ["result detail names the guess", [[C, "The game encrypted m${bit}.", "The game encrypted m${guess}."]]],
+  ["result titles swapped", [[C, "title: guess === bit ? 'Correct guess' : 'Incorrect guess',", "title: guess === bit ? 'Incorrect guess' : 'Correct guess',"]]],
 ];
 
 const evidence = {

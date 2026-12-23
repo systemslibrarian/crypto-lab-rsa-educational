@@ -1,48 +1,70 @@
 # Challenge: which message was encrypted?
 
-Worksheet for instructors and students. The live **Challenge** runs Python in
-the shared Crypto Lab worker runner, pinned at an immutable reviewed release.
-The downloadable kit mirrors the same game for a local Python environment.
+Worksheet for teachers and students. The live **Challenge** runs Python in the
+shared Crypto Lab runner, pinned at a reviewed commit. The downloadable Python
+kit plays the same game on your own computer.
 
 ## The game
 
-1. Every trial samples a fresh RSA key and fair hidden bit.
-2. `public_key(None)` returns only the declared public key.
-3. `encrypt(message: bytes)` permits at most sixteen public encryptions of
-   one-to-three-byte printable ASCII messages.
-4. `challenge((m0, m1))` accepts one pair of distinct messages and encrypts the
-   message selected by the hidden bit.
-5. `def adversary(oracle) -> int:` returns exactly 0 for `m0` or 1 for `m1`.
-   Malformed or repeated calls fail the trial closed.
+1. Every game makes a new RSA key and a new secret bit b (0 or 1).
+2. `oracle.public_key()` returns the public key as a dict of text: `{"n": hex,
+   "e": hex}` for textbook RSA, a JSON Web Key (n and e in base64url) for
+   RSA-OAEP. `oracle.public_key(None)` works too.
+3. `oracle.encrypt(m)` returns the ciphertext of a message m as hex text. At
+   most 16 calls per game, before or after the challenge.
+4. `oracle.challenge((m0, m1))` takes two different messages and returns
+   `{"ciphertext": hex text}`: the encryption of m_b. Once per game.
+5. A message is bytes: 1 to 3 printable ASCII characters, such as `b"YES"`.
+6. `def adversary(oracle) -> int:` returns 0 (m0 was encrypted) or 1 (m1 was
+   encrypted). `True` and `False` count as 1 and 0.
 
-This is the two-message indistinguishability experiment for public-key
-encryption. The browser reports success, signed advantage `2p − 1`, and a
-Wilson interval derived only from that run.
+A broken rule ends the game with an error, and the run stops: a wrong message,
+a second challenge, a 17th `encrypt` call, an exception, or more than 4 seconds.
+The page reports the success rate, the signed advantage 2p − 1 and a Wilson 95%
+interval for that run.
 
-## Predictions derived before implementation
+## Predictions, made before the code was written
 
-| Construction | Named equality program | Predicted result |
+| Exercise | Program | Predicted result |
 | --- | --- | --- |
-| Textbook RSA | Encrypt `m0` and compare full fixed-width ciphertexts | Exact success 1 and signed advantage 1 because the public operation is deterministic |
-| RSA-OAEP control | Run the same equality test | Expected success approximately 1/2 under the fair bit; finite batches vary, and a ciphertext collision is possible but extraordinarily unlikely |
+| Textbook RSA | Encrypt m0 yourself and compare with the challenge ciphertext | Success rate 100% (advantage 1) in every batch: one message under one key always gives the same ciphertext, and two different messages never do |
+| RSA-OAEP (comparison) | The same program | About 50% (advantage about 0): it answers 1 in every game and wins only when b = 1. A batch of 20 usually ends between 30% and 70% |
+| Either exercise | Guessing, or always 0 | About 50% |
 
-The OAEP experiment illustrates why this equality attack stops working. It is
-not an experimental proof of IND-CCA security and says nothing about key
-generation, side channels, protocol error handling, or a deployment beyond the
-declared browser oracle.
+The RSA-OAEP result shows only that this one attack fails. It does not prove
+that OAEP is secure, and it says nothing about key generation, side channels or
+how a real system uses RSA.
 
-## Verification
+## Questions
 
-`src/rsa/ind-challenge.test.ts` independently recomputes textbook ciphertexts,
-checks both challenge worlds, validates fixed widths and the sixteen-query
-budget, reproduces the shared browser/Python fixture, and checks the OAEP
-control. Browser tests cover the standard panel, result lifecycle, sharing,
-runtime-load failure, exceptions, wrong types, timeout recovery, and both
-legacy fragments.
+1. Before you run anything: what success rate do you expect for textbook RSA?
+2. Why does encrypting m0 yourself tell you which message was encrypted?
+3. Run the same program on RSA-OAEP. Why does comparing ciphertexts stop working?
+4. This lab's textbook keys are small, so you could also factor n. Why would a
+   2048-bit textbook RSA key still not stop the comparison attack?
 
-The Tier A mutation runner inverts each challenger/checker condition one at a
-time, requires a changed production-bundle hash and a named failed assertion,
-then proves that the restored source reproduces the baseline hash.
+Hand in your program, your predictions, the success rate and Wilson interval of
+each run, and a short paragraph: why can textbook RSA not hide which of two
+known messages was sent?
+
+## How it is checked
+
+`src/rsa/ind-challenge.test.ts` recomputes textbook ciphertexts independently,
+checks both worlds, the fixed-width hex, every refusal and its text, the
+16-call limit, a new key in every game, the secret bit drawn with
+`crypto.getRandomValues`, the result record, and the shared fixtures in `python/fixtures/`. The
+browser tests cover the panel, results, sharing, a Python load failure,
+exceptions, wrong answers, refusals caught by the program, the time limit, and
+the links `#challenge`, `#student-adversary` and `#attack-challenge`.
+
+`npm run test:student-mutations` puts 26 deliberate mistakes into the game one
+at a time, requires a changed production build and a failure of the named test
+for each, and checks that the restored source builds the same bundle again.
+
+The kit's tests (`python/tests/test_kit.py`, also run by `npm test`) check the
+same rules, refusal texts and limits, that the program gets only `public_key`,
+`encrypt` and `challenge`, and that it accepts and refuses the same values as
+the page.
 
 ## Further reading
 

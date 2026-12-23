@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Educational RSA is an interactive, browser-based walkthrough of the **RSA public-key cryptosystem** — key generation, encryption/decryption, and digital signatures — performed on real (deliberately small) numbers using native JavaScript `BigInt`. RSA solves the problem of communicating securely and authenticating messages without a pre-shared secret: anyone can encrypt to you or verify your signature with your public key `(n, e)`, while only you, holding the private exponent `d`, can decrypt or sign. Factoring the modulus is enough to recover the private key. An RSA break need not follow that route, and secure use also depends on encoding, key generation, protocols and implementation. The textbook (unpadded) math is shown transparently for teaching; the demo compares raw RSA with RSA-OAEP encryption and discusses RSA-PSS signatures. The final Challenge lets students write a Python distinguisher and measure the deterministic equality leak against the OAEP control. Production protocols specify the RSA scheme to use.
+Educational RSA is an interactive, browser-based walkthrough of the **RSA public-key cryptosystem** — key generation, encryption/decryption, and digital signatures — performed on real (deliberately small) numbers using native JavaScript `BigInt`. RSA solves the problem of communicating securely and authenticating messages without a pre-shared secret: anyone can encrypt to you or verify your signature with your public key `(n, e)`, while only you, holding the private exponent `d`, can decrypt or sign. Factoring the modulus is enough to recover the private key. An RSA break need not follow that route, and secure use also depends on encoding, key generation, protocols and implementation. The textbook (unpadded) math is shown transparently for teaching; the demo compares raw RSA with RSA-OAEP encryption and discusses RSA-PSS signatures. The final Challenge asks students to write a Python program that tells which of two messages textbook RSA encrypted, and to run the same program against RSA-OAEP for comparison. Production protocols specify the RSA scheme to use.
 
 ## Exhibits
 
@@ -13,7 +13,7 @@ Educational RSA is an interactive, browser-based walkthrough of the **RSA public
 5. **Sign and verify** demonstrates the arithmetic and the toy-digest boundary.
 6. **What breaks at scale** measures small-key factoring and labels the 2048-bit estimate as a heuristic model.
 7. **Why real RSA adds padding** contrasts textbook determinism and malleability with WebCrypto RSA-OAEP.
-8. **Challenge** runs a student-written Python distinguisher against both encryption constructions and reports success, signed advantage, and a Wilson interval from that run.
+8. **Challenge** runs your own Python program against textbook RSA and RSA-OAEP and reports its success rate, signed advantage and Wilson interval.
 
 ## When to Use It
 
@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-No environment variables are required. Run the crypto unit tests with `npm test` (Miller-Rabin, modexp, factoring, key recovery, the Challenge contract, Further reading data, and the `n=3233`/`d=2753` KAT with sign/verify tamper checks). Run the native kit tests with `npm run test:python` and the accessibility gate with `npm run test:a11y`.
+No environment variables are required. Run the crypto unit tests with `npm test` (Miller-Rabin, modexp, factoring, key recovery, the Challenge contract, Further reading data, and the `n=3233`/`d=2753` KAT with sign/verify tamper checks). `npm test` also runs the Python kit's own tests when `python3` is installed (the two RSA-OAEP kit tests need the `cryptography` package and skip without it); `npm run test:python` runs only the kit tests. Run the accessibility gate with `npm run test:a11y`.
 
 ## Explanation sources reviewed 12 December 2026
 
@@ -87,19 +87,37 @@ The opening lesson distinguishes modulus length from classical security strength
 
 ## Challenge
 
-Students write their own attack on RSA encryption in Python in the shared
-Crypto Lab Challenge panel (`crypto-lab-hidden-bit`, pinned at an immutable
-reviewed commit). Python starts only on the first Run and executes in a
-dedicated worker with an external deadline. The program names two short byte
-strings and gets the encryption of one of them under a fresh key.
+Write a Python program that tells which of two messages was encrypted. In each
+game you choose two different messages m0 and m1, each 1 to 3 printable ASCII
+bytes. The game picks a secret bit b at random, encrypts m_b with a new key and
+gives you the ciphertext. Your program gets the public key, may call `encrypt`
+up to 16 times, and returns 0 or 1. It wins the game when it names the
+encrypted message.
 
-- **Textbook RSA:** encrypting m0 itself and comparing wins every game.
-- **RSA-OAEP control (2048-bit, WebCrypto):** the same program has expected success approximately 1/2. A finite batch can finish above or below that rate; the experiment is not a proof of OAEP security.
+- **Textbook RSA** (`rsa-textbook`): plain c = m^e mod n, with a new small key
+  (two 16-bit primes) in each game. Encrypting m0 yourself and comparing wins
+  every game: success rate 100%.
+- **RSA-OAEP (comparison)** (`rsa-oaep`): WebCrypto RSA-OAEP with SHA-256 and a
+  new 2048-bit key in each game. The same program answers 1 every time, so it
+  wins about half of the games; a batch of 20 usually ends between 30% and 70%.
+  This shows that this one attack fails, not that OAEP is secure.
 
-The downloadable Python kit mirrors the oracle and shares deterministic
-textbook fixtures with the browser. The full game contract, independent
-predictions, and per-condition mutation requirements are in
+A program that only guesses wins about half of the games in both exercises. A
+broken rule (a wrong message, a second challenge, a 17th `encrypt` call, an
+exception, or more than 4 seconds) ends the run with an error. Python starts
+only on the first Run, in the shared Crypto Lab runner (`crypto-lab-hidden-bit`,
+pinned at a reviewed commit).
+
+The panel links `rsa-educational-python-kit.zip`, built from [python/](python/):
+the same game in Python, `run_game.py`, the starter, the worked solution and the
+kit's tests. See [python/README.md](python/README.md) and the worksheet
 [docs/attack-challenge.md](docs/attack-challenge.md).
+
+Tests: `src/rsa/ind-challenge.test.ts` (19 tests of the game),
+`src/python-kit.test.ts` (the kit's files match the page, and its 28 Python
+tests pass), `e2e/student-challenge.claims.spec.ts` (10 browser tests) and
+`npm run test:student-mutations` (26 deliberate mistakes in the game, each
+caught by the test that names it).
 
 ## Further reading
 

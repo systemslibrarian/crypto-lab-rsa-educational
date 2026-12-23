@@ -61,8 +61,8 @@ export const READING_DATA = {
       { paper: 'pkcs1', why: 'Sections 5 and 7 define the RSA primitives and RSAES-OAEP, including its encoding and parameter requirements.' },
     ],
     challenge: [
-      { paper: 'rsa', why: 'Deterministic public-key encryption lets the student recompute each candidate ciphertext under the published key.' },
-      { paper: 'pkcs1', why: 'Use the OAEP control as a randomized comparison under the declared game, not as a browser experiment proving an IND-CCA theorem.' },
+      { paper: 'rsa', why: 'The paper that introduced RSA. Its encryption needs only the public key, so anyone can run it, as your program does in this game.' },
+      { paper: 'pkcs1', why: 'The RSA standard. Its plain operation RSAEP is c = m^e mod n with no randomness, while the RSA-OAEP encryption steps draw a new random seed for every message. It also states the conditions under which RSA-OAEP is proven secure; one batch in this game cannot show that.' },
     ],
   },
   labels: {

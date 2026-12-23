@@ -439,6 +439,8 @@ textarea.text { resize: vertical; }
 }
 :where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
 #challenge.student-workspace select { appearance: auto; background-image: none; }
+/* Code fonts such as Cascadia Code join ->, <= and == into one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 .challenge-callout,
 .lecture-reading {
