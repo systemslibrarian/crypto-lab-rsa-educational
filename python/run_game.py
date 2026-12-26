@@ -7,10 +7,11 @@
 The two modes are the two exercises on the page:
 textbook (Textbook RSA) and oaep (RSA-OAEP (comparison), needs the cryptography package).
 
-As on the page, your program runs in a separate Python process. It gets an oracle
-with public_key, encrypt and challenge and nothing else: the game, its key and its
-secret bit stay in this process. A game may take at most 4 seconds, and the first
-broken rule ends the run, even when your program catches the error.
+The runner holds the game's secret state and exposes its classroom oracle to the
+selected Python file. That file runs in a separate process with your local account's
+file and network permissions. Run only your own or trusted Python files.
+A game may take at most 4 seconds. The first broken rule ends the run, even when
+your program catches the error.
 """
 
 import argparse
